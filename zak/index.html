@@ -77,6 +77,7 @@
     .ukol-item strong { color: #001e32; }
     .ukol-stav { font-size: .9rem; color: #666; }
     .ukol-stav.splneno { color: #1a7a4a; font-weight: 700; }
+    .ukol-skupina { font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; font-weight: 700; color: #001e32; margin-top: 10px; }
     .board {
       width: 100%;
       max-width: 480px;
@@ -195,6 +196,77 @@
         popis: 'Hraješ bílými. Dej černému králi mat věží a králem – bez pomoci krále to nepůjde.',
         fen: '8/8/8/4k3/8/8/8/R3K3 w - - 0 1',
       },
+      // Vidličky (7. lekce) – úlohy s pevným řešením v UCI, soupeřovy tahy hraje počítač
+      {
+        id: 'vidlicka-pescem', skupina: '7. lekce — Vidlička',
+        nazev: 'Vidlička 1',
+        popis: 'Bílý táhne. Najdi vidličku.',
+        fen: '6k1/8/2n1b3/8/2PP4/8/8/6K1 w - - 0 1',
+        reseni: ['d4d5'],
+      },
+      {
+        id: 'vidlicka-sach-vezi', skupina: '7. lekce — Vidlička',
+        nazev: 'Vidlička 2',
+        popis: 'Bílý táhne a vyhraje dámu.',
+        fen: '3q4/8/8/3k4/8/8/8/R5K1 w - - 0 1',
+        reseni: ['a1d1', 'd5c4', 'd1d8'],
+      },
+      {
+        id: 'vidlicka-strelcem', skupina: '7. lekce — Vidlička',
+        nazev: 'Vidlička 3',
+        popis: 'Bílý táhne a vyhraje věž.',
+        fen: '6k1/8/8/8/8/8/r7/5BK1 w - - 0 1',
+        reseni: ['f1c4', 'g8g7', 'c4a2'],
+      },
+      {
+        id: 'vidlicka-jezdcem', skupina: '7. lekce — Vidlička',
+        nazev: 'Vidlička 4',
+        popis: 'Bílý táhne a vyhraje věž.',
+        fen: 'r3k3/8/8/1N6/8/8/8/6K1 w - - 0 1',
+        reseni: ['b5c7', 'e8d8', 'c7a8'],
+      },
+      {
+        id: 'vidlicka-nuceny-sach', skupina: '7. lekce — Vidlička',
+        nazev: 'Vidlička 5',
+        popis: 'Bílý táhne a vyhraje dámu. Pozor, vidlička přijde až druhým tahem!',
+        fen: '4kb2/4pp2/8/4N3/1q6/8/P4PPP/3R2K1 w - - 0 1',
+        reseni: ['d1d8', 'e8d8', 'e5c6', 'd8c7', 'c6b4'],
+      },
+      {
+        id: 'vidlicka-partie-jezdec', skupina: '7. lekce — Vidlička',
+        nazev: 'Vidlička 6',
+        popis: 'Pozice z opravdové partie. Bílý táhne – najdi vidličku.',
+        fen: 'rnb2rk1/ppp2pb1/2q3pp/3Np3/2P1P3/3B1P2/PP4PP/R2QK1NR w KQ - 1 1',
+        reseni: ['d5e7', 'g8h7', 'e7c6'],
+      },
+      {
+        id: 'vidlicka-partie-pesec', skupina: '7. lekce — Vidlička',
+        nazev: 'Vidlička 7',
+        popis: 'Pozice z opravdové partie. Bílý táhne – najdi vidličku.',
+        fen: 'r2qr1k1/pp3pp1/2pbpn1p/3pn3/3P2b1/PP1BP3/1BPN1PPP/R3QRK1 w - - 0 1',
+        reseni: ['d4e5', 'd6e5', 'b2e5'],
+      },
+      {
+        id: 'vidlicka-partie-strelec', skupina: '7. lekce — Vidlička',
+        nazev: 'Vidlička 8',
+        popis: 'Pozice z opravdové partie. Hraješ černými – najdi vidličku.',
+        fen: '5k2/R7/p2b1PP1/7P/8/1P1b4/P4K2/8 b - - 0 1',
+        reseni: ['d6c5', 'f2e1', 'c5a7'],
+      },
+      {
+        id: 'vidlicka-partie-dama', skupina: '7. lekce — Vidlička',
+        nazev: 'Vidlička 9',
+        popis: 'Pozice z opravdové partie. Hraješ černými – najdi vidličku.',
+        fen: 'r2qk2r/pp2b1pp/2n1Qn2/1B1p4/8/BP6/P1P2PPP/RN2K2R b KQkq - 0 1',
+        reseni: ['d8a5', 'e1d1', 'a5b5'],
+      },
+      {
+        id: 'vidlicka-partie-vez', skupina: '7. lekce — Vidlička',
+        nazev: 'Vidlička 10',
+        popis: 'Pozice z opravdové partie. Bílý táhne – najdi vidličku.',
+        fen: '8/1p2RpK1/6b1/p1n2k2/5P2/P7/1PP5/8 w - - 0 1',
+        reseni: ['e7e5', 'f5f4', 'e5c5'],
+      },
     ];
 
     const STORAGE_KEY = 'sachyuh-zak';
@@ -253,7 +325,15 @@
     function vykresliUkoly() {
       const list = $('ukolList');
       list.innerHTML = '';
+      let skupina;
       for (const u of UKOLY) {
+        if (u.skupina && u.skupina !== skupina) {
+          const h = document.createElement('li');
+          h.className = 'ukol-skupina';
+          h.textContent = u.skupina;
+          list.appendChild(h);
+        }
+        skupina = u.skupina;
         const li = document.createElement('li');
         li.className = 'ukol-item';
         const ok = splnene.has(u.id);
@@ -301,6 +381,8 @@
     let chess = null;
     let cg = null;
     let hraId = 0;
+    let hrac = 'w';  // barva žáka
+    let krok = 0;    // index dalšího tahu v ukol.reseni
 
     function dests() {
       const d = new Map();
@@ -316,31 +398,35 @@
       $('hraMsg').className = 'zak-msg ' + cls;
     }
 
-    function syncBoard(lastMove) {
-      const bily = chess.turn() === 'w';
+    const barva = c => c === 'w' ? 'white' : 'black';
+
+    function syncBoard(lastMove, konec = false) {
+      const naTahu = chess.turn() === hrac && !konec;
       cg.set({
         fen: chess.fen(),
-        turnColor: bily ? 'white' : 'black',
+        turnColor: barva(chess.turn()),
         lastMove,
         check: chess.inCheck(),
-        movable: { color: bily && !chess.isGameOver() ? 'white' : undefined, dests: bily ? dests() : new Map() },
+        movable: { color: naTahu && !chess.isGameOver() ? barva(hrac) : undefined, dests: naTahu ? dests() : new Map() },
       });
     }
 
     function spustUkol(u) {
       ukol = u;
       hraId++;
-      startEngine();
+      if (!u.reseni) startEngine();
       chess = new Chess(u.fen);
+      hrac = chess.turn();
+      krok = 0;
       $('hraNazev').textContent = u.nazev;
       $('hraPopis').textContent = u.popis;
       ukaz('hra');
       zprava('Jsi na tahu.');
       const config = {
         fen: chess.fen(),
-        orientation: 'white',
+        orientation: barva(hrac),
         coordinates: true,
-        movable: { free: false, color: 'white', dests: dests(), events: { after: tahBileho } },
+        movable: { free: false, color: barva(hrac), dests: dests(), events: { after: u.reseni ? tahUlohy : tahBileho } },
         premovable: { enabled: false },
       };
       if (cg) cg.set(config); else cg = Chessground($('board'), config);
@@ -360,6 +446,38 @@
         syncBoard([m.from, m.to]);
         if (!konecHry()) zprava('Jsi na tahu.');
       });
+    }
+
+    // Úloha s pevným řešením: špatný tah se vrátí, soupeřův tah zahraje počítač
+    function tahUlohy(from, to) {
+      const m = chess.move({ from, to, promotion: 'q' });
+      if (m.lan !== ukol.reseni[krok]) {
+        chess.undo();
+        syncBoard();
+        zprava('To není ono. Zkus jiný tah.', 'err');
+        return;
+      }
+      krok++;
+      if (hotovaUloha([from, to])) return;
+      syncBoard([from, to], true);
+      zprava('Správně! Soupeř táhne…', 'ok');
+      const id = hraId;
+      setTimeout(() => {
+        if (id !== hraId) return;
+        const uci = ukol.reseni[krok++];
+        const o = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+        if (hotovaUloha([o.from, o.to])) return;
+        syncBoard([o.from, o.to]);
+        zprava('Správně! Jsi na tahu, pokračuj.', 'ok');
+      }, 600);
+    }
+
+    function hotovaUloha(lastMove) {
+      if (krok < ukol.reseni.length) return false;
+      syncBoard(lastMove, true);
+      zprava('🎉 Výborně, úloha je vyřešená!', 'ok');
+      odesliSplneni(Math.ceil(ukol.reseni.length / 2));
+      return true;
     }
 
     function konecHry() {
@@ -388,9 +506,10 @@
       chess.setHeader('Event', ukol.nazev);
       chess.setHeader('Site', 'sachyuh.cz');
       chess.setHeader('Date', new Date().toISOString().slice(0, 10).replace(/-/g, '.'));
-      chess.setHeader('White', zak);
-      chess.setHeader('Black', 'Stockfish');
-      chess.setHeader('Result', '1-0');
+      const souper = ukol.reseni ? 'Úloha' : 'Stockfish';
+      chess.setHeader('White', hrac === 'w' ? zak : souper);
+      chess.setHeader('Black', hrac === 'w' ? souper : zak);
+      chess.setHeader('Result', ukol.reseni ? '*' : '1-0');
       try {
         const res = await fetch('/api/sachyuh/ukol', {
           method: 'POST',
