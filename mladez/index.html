@@ -36,6 +36,7 @@
     .domaci-ukol { margin-top: 8px; padding: 16px 20px; border-left: 4px solid var(--navy); background: rgba(0,30,50,0.05); border-radius: 4px; max-width: 640px; }
     .domaci-ukol h3 { font-size: 22px; }
     .domaci-ukol p { margin: 6px 0 0; }
+    .lekce-hra summary { cursor: pointer; font-weight: 600; color: var(--navy); }
   </style>
 </head>
 <body>
@@ -49,6 +50,132 @@
   </header>
 
   <main>
+    <section class="content lekce" id="lekce7" aria-labelledby="lekce7-title">
+      <div class="section-heading">
+        <p class="eyebrow">Trénink mládeže</p>
+        <h2 id="lekce7-title">7. lekce — Vidlička (27.&nbsp;11.&nbsp;2026)</h2>
+      </div>
+      <ol class="lekce-body">
+        <li>
+          <h3>Co je vidlička</h3>
+          <p><strong>Vidlička</strong> je, když jedna figura napadne <strong>dvě (nebo víc) soupeřových figur najednou</strong>. Soupeř má jen jeden tah, takže zachrání jen jednu z nich — tu druhou vezmeme. Jméno má podle vidličky: jedna rukojeť a několik hrotů.</p>
+          <p>Vidličku umí udělat <strong>každá figura</strong>:</p>
+          <ul>
+            <li><strong>Pěšec</strong> bere šikmo dopředu na obě strany, takže může napadnout dvě figury vedle sebe. Pěšcova vidlička je nejlevnější — i když ho soupeř vezme, ztratí za něj figuru.</li>
+            <li><strong>Jezdec</strong> je mistr vidliček. Skáče, takže se jeho útok nedá zakrýt, a napadá až 8 políček. Navíc ho dáma, věž ani střelec nemůžou napadnout zpátky.</li>
+            <li><strong>Střelec</strong> napadá po dvou diagonálách — často krále a nekrytou figuru na druhé straně.</li>
+            <li><strong>Věž</strong> napadá po řadě a sloupci.</li>
+            <li><strong>Dáma</strong> napadá ve všech 8 směrech, proto je vidliček dámou nejvíc. Pozor ale: dáma smí napadat jen figury, které nejsou kryté, jinak by ji soupeř vzal.</li>
+            <li>Vidličku umí i <strong>král</strong> — na dvě nekryté figury vedle sebe.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Nejlepší vidlička je se šachem</h3>
+          <p>Když jedna z napadených figur je <strong>král</strong>, soupeř musí nejdřív utéct ze šachu a na druhou figuru už nemá čas. Taková vidlička skoro vždycky vyhraje figuru.</p>
+          <p>Než vidličku zahraješ, zkontroluj:</p>
+          <ul>
+            <li>Nemůže soupeř <strong>vzít</strong> figuru, která vidličku dělá? (Pokud ano, musí být krytá, nebo musí mít menší hodnotu než to, co vyhraješ.)</li>
+            <li>Nemůže jednou figurou <strong>krýt</strong> druhou, nebo s ní uhnout <strong>se šachem</strong>?</li>
+          </ul>
+          <div class="lekce-hry">
+            <figure class="lekce-hra">
+              <h3>Vidlička pěšcem</h3>
+              <img src="lekce7-vidlicka-pescem.svg" alt="Bílý Kg1, pěšci c4 a d4; černý Kg8, střelec e6, jezdec c6. Bílý táhne">
+              <figcaption><strong>1. d5</strong> — pěšec napadá jezdce c6 i střelce e6. Pěšce kryje c4, takže Sxd5 cxd5 černému nepomůže.</figcaption>
+            </figure>
+            <figure class="lekce-hra">
+              <h3>Vidlička střelcem</h3>
+              <img src="lekce7-vidlicka-strelcem.svg" alt="Bílý Kg1, střelec f1; černý Kg8, věž a2. Bílý táhne">
+              <figcaption><strong>1. Sc4+</strong> — šach králi g8 a zároveň útok na věž a2. Po <strong>1… Kg7 2. Sxa2</strong> má bílý věž.</figcaption>
+            </figure>
+            <figure class="lekce-hra">
+              <h3>Vidlička jezdcem</h3>
+              <img src="lekce7-vidlicka-konem.svg" alt="Bílý Kg1, jezdec b5; černý Ke8, věž a8. Bílý táhne">
+              <figcaption><strong>1. Jc7+</strong> — jezdec napadá krále e8 i věž a8. Po <strong>1… Kd8 2. Jxa8</strong>.</figcaption>
+            </figure>
+          </div>
+        </li>
+        <li>
+          <h3>Jak vidličku najít</h3>
+          <ul>
+            <li>Podívej se, kde stojí soupeřův <strong>král</strong>, <strong>dáma</strong> a <strong>nekryté figury</strong>.</li>
+            <li>Najdi políčko, ze kterého by tvoje figura napadla <strong>dvě z nich najednou</strong>. Zvlášť hledej skok jezdce — král a dáma, které stojí na políčkách <strong>stejné barvy</strong>, se dají napadnout jezdcem současně.</li>
+            <li>Když se tam tvoje figura hned dostat nemůže, zkus <strong>šachem</strong> nebo obětí dotlačit soupeřovu figuru na políčko, kde ji vidlička čeká.</li>
+          </ul>
+          <div class="lekce-hry">
+            <figure class="lekce-hra">
+              <h3>Nucený šach a vidlička</h3>
+              <img src="lekce7-nuceny-sach-vidlicka.svg" alt="Bílý Kg1, věž d1, jezdec e5, pěšci a2, f2, g2, h2; černý Ke8, dáma b4, střelec f8, pěšci e7, f7. Bílý táhne">
+              <figcaption><strong>1. Vd8+ Kxd8</strong> — černý má jediný tah. Teď <strong>2. Jc6+</strong> napadá krále d8 i dámu b4. Po <strong>2… Kc7 3. Jxb4</strong> dal bílý věž a vzal dámu.</figcaption>
+            </figure>
+            <figure class="lekce-hra">
+              <h3>Podobný trik: šach a figura za králem</h3>
+              <img src="lekce7-sach-vezi-dama.svg" alt="Bílý Kg1, věž a1; černý Kd5, dáma d8. Bílý táhne">
+              <figcaption><strong>1. Vd1+</strong> — král musí ze sloupce d. Po <strong>1… Kc4 2. Vxd8</strong> věž vezme dámu, která stála za ním.</figcaption>
+            </figure>
+          </div>
+        </li>
+        <li>
+          <h3>Úkoly z opravdových partií</h3>
+          <p>Všechny pozice jsou ze skutečných partií. Najdi vidličku. Řešení si rozbal až po vyřešení.</p>
+          <p><a href="lekce7-vidlicky.pdf" download><strong>Stáhnout všech 10 úloh k tisku (PDF)</strong></a></p>
+          <div class="lekce-hry">
+            <figure class="lekce-hra">
+              <h3>1. Bílý táhne</h3>
+              <img src="lekce7-partie-jezdec.svg" alt="Bílý Ke1, Dd1, Va1, Vh1, Sd3, Jd5, Jg1, pěšci a2, b2, c4, e4, f3, g2, h2; černý Kg8, Dc6, Va8, Vf8, Sc8, Sg7, Jb8, pěšci a7, b7, c7, e5, f7, g6, h6">
+              <figcaption><details><summary>Řešení</summary><strong>1. Je7+ Kh7 2. Jxc6</strong> — jezdec napadá krále g8 i dámu c6.</details></figcaption>
+            </figure>
+            <figure class="lekce-hra">
+              <h3>2. Bílý táhne</h3>
+              <img src="lekce7-partie-pesec.svg" alt="Bílý Kg1, De1, Va1, Vf1, Sb2, Sd3, Jd2, pěšci a3, b3, c2, d4, e3, f2, g2, h2; černý Kg8, Dd8, Va8, Ve8, Sd6, Sg4, Je5, Jf6, pěšci a7, b7, c6, d5, e6, f7, g7, h6">
+              <figcaption><details><summary>Řešení</summary><strong>1. dxe5</strong> — pěšec vezme jezdce a na e5 napadá střelce d6 i jezdce f6. Po <strong>1… Sxe5 2. Sxe5</strong> má bílý figuru navíc.</details></figcaption>
+            </figure>
+            <figure class="lekce-hra">
+              <h3>3. Černý táhne</h3>
+              <img src="lekce7-partie-strelec.svg" alt="Bílý Kf2, Va7, pěšci a2, b3, f6, g6, h5; černý Kf8, Sd3, Sd6, pěšec a6">
+              <figcaption><details><summary>Řešení</summary><strong>1… Sc5+ 2. Ke1 Sxa7</strong> — střelec dává šach králi f2 a napadá věž a7.</details></figcaption>
+            </figure>
+            <figure class="lekce-hra">
+              <h3>4. Černý táhne</h3>
+              <img src="lekce7-partie-dama.svg" alt="Bílý Ke1, De6, Va1, Vh1, Sa3, Sb5, Jb1, pěšci a2, b3, c2, f2, g2, h2; černý Ke8, Dd8, Va8, Vh8, Se7, Jc6, Jf6, pěšci a7, b7, d5, g7, h7">
+              <figcaption><details><summary>Řešení</summary><strong>1… Da5+ 2. Kd1 Dxb5</strong> — dáma dává šach králi e1 a napadá nekrytého střelce b5.</details></figcaption>
+            </figure>
+            <figure class="lekce-hra">
+              <h3>5. Bílý táhne</h3>
+              <img src="lekce7-partie-vez.svg" alt="Bílý Kg7, Ve7, pěšci a3, b2, c2, f4; černý Kf5, Sg6, Jc5, pěšci a5, b7, f7">
+              <figcaption><details><summary>Řešení</summary><strong>1. Ve5+ Kxf4 2. Vxc5</strong> — věž dává šach králi f5 a napadá jezdce c5.</details></figcaption>
+            </figure>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="content lekce" id="lekce6" aria-labelledby="lekce6-title">
+      <div class="section-heading">
+        <p class="eyebrow">Trénink mládeže</p>
+        <h2 id="lekce6-title">6. lekce — Mat těžkou figurou, 3. část (20.&nbsp;11.&nbsp;2026)</h2>
+      </div>
+      <ol class="lekce-body">
+        <li>
+          <h3>Mat těžkou figurou</h3>
+          <p>Pokračovali jsme v matu těžkou figurou. Teorie i diagramy jsou ve <a href="#lekce4">4. lekci</a>.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="content lekce" id="lekce5" aria-labelledby="lekce5-title">
+      <div class="section-heading">
+        <p class="eyebrow">Trénink mládeže</p>
+        <h2 id="lekce5-title">5. lekce — Mat těžkou figurou, 2. část (6.&nbsp;11.&nbsp;2026)</h2>
+      </div>
+      <ol class="lekce-body">
+        <li>
+          <h3>Mat těžkou figurou</h3>
+          <p>Vysvětlili jsme teorii ke zkoušce ze 4. lekce — mat dvěma věžemi, dámou a jednou věží. Teorie i diagramy jsou ve <a href="#lekce4">4. lekci</a>.</p>
+        </li>
+      </ol>
+    </section>
+
     <section class="content lekce" id="lekce4" aria-labelledby="lekce4-title">
       <div class="section-heading">
         <p class="eyebrow">Trénink mládeže</p>
