@@ -1,0 +1,701 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Rošáda a vazba</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: one slide at a time on a green "šachový stůl" felt; text column + playable board; bottom bar with arrows and crowns. Single deliberate look. */
+:root{
+  --felt:#17573f;          /* stůl */
+  --felt-deep:#0f3f2d;
+  --paper:#fffaf0;         /* karty */
+  --ink:#1f2a24;
+  --sun:#ffc93c;           /* akcent – korunky */
+  --berry:#e8456b;         /* chyba / vazba */
+  --mint:#5fd49a;          /* správně / krytí */
+  --sky:#4ab3ff;
+  --light-sq:#f0d9b5; --dark-sq:#b58863;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --glyph:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2","Arial Unicode MS",serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--felt);color:var(--paper);font-family:var(--body);font-size:1.05rem;line-height:1.5;overflow:hidden}
+body{background-image:radial-gradient(circle at 20% 10%,#1f6b4d 0,transparent 55%),radial-gradient(circle at 90% 90%,var(--felt-deep) 0,transparent 60%)}
+.deck{height:100%;display:flex;flex-direction:column}
+.stage{flex:1;min-height:0;position:relative}
+.slide{position:absolute;inset:0;overflow-y:auto;padding-block:24px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:none}
+.slide.on{display:block;animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(12px) scale(.985);opacity:.4}to{transform:none;opacity:1}}
+.wrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+.wrap.solo{grid-template-columns:minmax(0,1fr);max-width:860px}
+@media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.txt{min-width:0;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.4rem,6vw,4.4rem);color:var(--sun)}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);color:var(--sun)}
+.eyebrow{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:.85rem;color:var(--mint)}
+p{margin:0;max-width:60ch}
+b,strong{color:var(--sun)}
+.big{font-size:1.25rem}
+.note{background:var(--paper);color:var(--ink);border-radius:18px 18px 18px 4px;padding:14px 18px;position:relative;max-width:60ch;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.note b{color:var(--berry)}
+.note .who{font-family:var(--display);font-weight:800;color:var(--felt);display:block;font-size:.95rem}
+.joke{border:2px dashed var(--sun);border-radius:14px;padding:12px 16px;color:var(--paper);max-width:60ch}
+.joke::before{content:"KRAVINA DNE";display:block;font-family:var(--display);font-weight:800;letter-spacing:.1em;font-size:.75rem;color:var(--sun)}
+
+/* --- šachovnice --- */
+.boardbox{min-width:0;display:flex;flex-direction:column;gap:10px;align-items:center}
+.task{font-family:var(--display);font-weight:600;font-size:1.15rem;text-align:center;background:var(--felt-deep);border-radius:999px;padding:6px 18px}
+.task .side{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.1em;margin-right:6px;border:2px solid var(--paper)}
+.board{position:relative;width:min(100%,460px);aspect-ratio:1;max-width:100%;container-type:inline-size;border:8px solid #6b4426;border-radius:10px;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.sqs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
+.sq{border:0;padding:0;margin:0;background:var(--light-sq);cursor:pointer;position:relative;font:inherit}
+.sq.d{background:var(--dark-sq)}
+.sq:focus-visible{outline:4px solid var(--sky);outline-offset:-4px;z-index:2}
+.sq.sel{box-shadow:inset 0 0 0 5px var(--sun)}
+.sq.last{background-image:linear-gradient(rgba(255,201,60,.45),rgba(255,201,60,.45))}
+.sq .co{position:absolute;font-size:2.6cqw;font-weight:800;color:rgba(60,35,15,.55);pointer-events:none}
+.sq .co.f{right:3px;bottom:0}.sq .co.r{left:3px;top:0}
+.pcs,.arr{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;width:12.5%;height:12.5%;display:grid;place-items:center;font-family:var(--glyph);font-size:9.6cqw;line-height:1;transition:left .45s cubic-bezier(.3,1.4,.5,1),top .45s cubic-bezier(.3,1.4,.5,1),opacity .3s,transform .3s}
+.pc.w{color:#fffdf5;text-shadow:0 0 1px #111,1.5px 0 0 #111,-1.5px 0 0 #111,0 1.5px 0 #111,0 -1.5px 0 #111,1px 1px 0 #111,-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111}
+.pc.b{color:#1b1b1b;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.pc.gone{opacity:0;transform:scale(.2) rotate(40deg)}
+.pc.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-12%) rotate(-8deg)}40%,80%{transform:translateX(12%) rotate(8deg)}}
+.arr line{stroke-width:.13;stroke-linecap:round;opacity:.85}
+.arr .g{stroke:#16a05d}.arr .r{stroke:var(--berry)}.arr .y{stroke:#e0a400}
+.say{width:min(100%,460px);background:var(--paper);color:var(--ink);border-radius:4px 18px 18px 18px;padding:10px 14px;min-height:3.2em;font-weight:700}
+.say.ok{background:#dff7e9}.say.bad{background:#ffe3ea}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{font-family:var(--display);font-weight:800;font-size:1.05rem;border:0;border-radius:14px;padding:8px 18px;cursor:pointer;background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #b98a10;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a10}
+.btn:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.btn.ghost{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 2px var(--paper)}
+.btn[hidden]{display:none}
+
+/* --- titul --- */
+.hero{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.hero .kingrow{font-family:var(--glyph);font-size:clamp(5rem,14vw,9rem);line-height:1;display:flex;gap:.1em;align-items:flex-end}
+.hero .kingrow span{display:inline-block}
+.kpep{color:#fffdf5;text-shadow:0 0 2px #111,3px 0 0 #111,-3px 0 0 #111,0 3px 0 #111,0 -3px 0 #111;animation:snore 2.6s ease-in-out infinite;transform-origin:bottom center}
+@keyframes snore{50%{transform:rotate(-6deg) scale(1.04)}}
+.zzz{font-family:var(--display);font-size:2rem;color:var(--sky);animation:float 2.6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.castle{font-size:.7em;color:#c9a46c}
+
+/* --- karty pravidel --- */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.rule{border:0;text-align:left;cursor:pointer;background:var(--paper);color:var(--ink);border-radius:16px;padding:14px 16px;font:inherit;box-shadow:0 4px 0 rgba(0,0,0,.3);display:flex;flex-direction:column;gap:6px;min-height:8.5em}
+.rule:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.rule .n{font-family:var(--display);font-weight:800;color:var(--berry);font-size:1.4rem;line-height:1}
+.rule .t{font-weight:800}
+.rule .s{font-size:.95rem;color:#3d5247}
+.rule .s{display:none}.rule.open .s{display:block}
+.rule .hint{font-size:.8rem;color:#6b7d73}.rule.open .hint{display:none}
+.rule.ok{background:#dff7e9}
+.rule.ok .n{color:#16a05d}
+
+/* --- kvíz --- */
+.qs{display:flex;flex-direction:column;gap:10px}
+.q{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--felt-deep);border-radius:14px;padding:10px 12px}
+.q .qt{flex:1 1 12em;font-weight:700;min-width:0}
+.q .yn{display:flex;gap:6px}
+.q button{font-family:var(--display);font-weight:800;border:0;border-radius:10px;padding:4px 14px;cursor:pointer;background:var(--paper);color:var(--ink);font-size:1rem}
+.q button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.q button.right{background:var(--mint)}.q button.wrong{background:var(--berry);color:#fff}
+.q .why{flex-basis:100%;font-size:.95rem;color:#cfe9dc}
+.q .why:empty{display:none}
+
+/* --- domácí úkol --- */
+.hw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:420px){.hw{grid-template-columns:minmax(0,1fr)}}
+.hwb{border:0;text-align:left;cursor:pointer;font:inherit;background:var(--felt-deep);color:var(--paper);border-radius:12px;padding:8px 12px;display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.hwb:focus-visible{outline:3px solid var(--sun)}
+.hwb.cur{box-shadow:inset 0 0 0 3px var(--sun)}
+.hwb .l{font-family:var(--display);font-weight:800;color:var(--sun);width:1.4em}
+.hwb .st{margin-left:auto;font-weight:800}
+.hwb.good .st{color:var(--mint)}.hwb.miss .st{color:var(--berry)}
+
+/* --- spodní lišta --- */
+.bar{display:flex;align-items:center;gap:12px;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--felt-deep);border-top:3px solid #0b2f22}
+.dots{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-width:0}
+.dot{width:12px;height:12px;border-radius:50%;border:0;padding:0;background:#2f7a5c;cursor:pointer}
+.dot.on{background:var(--sun);transform:scale(1.3)}
+.dot:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+.crowns{font-family:var(--display);font-weight:800;color:var(--sun);display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.crowns .g{font-family:var(--glyph);font-size:1.4rem}
+.crowns.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.5) rotate(-8deg)}}
+/* značka sachyuh.cz: zlaté ŠACHY + světlé UH.cz (na papíře tmavě modré jako v logu) */
+.brand{font-family:var(--display);font-weight:800;letter-spacing:.03em;font-size:1.05rem;color:#d9a21b;white-space:nowrap;opacity:.9;display:flex;align-items:baseline;gap:0}
+.brand .c{font-family:var(--glyph);font-size:.85em;margin-right:4px}
+.brand .uh{color:var(--paper)}
+.diploma .brand{font-size:1rem;opacity:1}
+.diploma .brand .uh{color:#13213f}
+@media (max-width:560px){.bar .brand{display:none}}
+.snd{background:none;border:0;color:var(--paper);cursor:pointer;font:inherit;font-weight:700;font-size:.9rem;opacity:.8}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.sq.danger{box-shadow:inset 0 0 0 5px var(--berry);animation:dpulse .7s 4}
+.sq.good{box-shadow:inset 0 0 0 5px var(--mint)}
+@keyframes dpulse{50%{background-color:#ff8fa8}}
+.pc.jump{animation:jump .5s ease-in-out}
+@keyframes jump{50%{transform:translateY(-70%) rotate(-15deg) scale(1.15)}}
+.reasons{display:flex;flex-direction:column;gap:8px}
+.rsn{display:flex;gap:12px;align-items:center;text-align:left;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:1.1rem;background:var(--felt-deep);color:var(--paper);border-radius:12px;padding:8px 14px}
+.rsn .m{font-family:var(--display);min-width:2.6em;text-align:center;border-radius:8px;padding:0 6px;background:var(--berry);color:#fff}
+.rsn.yes .m{background:var(--mint);color:var(--ink)}
+.rsn.cur{box-shadow:inset 0 0 0 3px var(--sun)}
+.rsn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.summary div{background:var(--paper);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 4px 0 rgba(0,0,0,.3);display:flex;flex-direction:column;gap:4px}
+.summary b{font-family:var(--display);font-size:1.4rem;color:var(--berry)}
+/* bubliny na šachovnici */
+.bubble{position:absolute;transform:translate(-50%,calc(-100% - 6px));background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:3px 9px;font-family:var(--display);font-weight:800;font-size:clamp(.75rem,4cqw,1.05rem);line-height:1.2;white-space:nowrap;z-index:3;animation:bub .35s cubic-bezier(.3,1.6,.5,1)}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink);border-bottom:0}
+@keyframes bub{from{transform:translate(-50%,-60%) scale(.3);opacity:0}}
+/* hádanka */
+.guess{background:var(--paper);color:var(--ink);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 0 rgba(0,0,0,.3);max-width:60ch}
+.guess::before{content:"OTÁZKA PRO VÁS";font-family:var(--display);font-weight:800;letter-spacing:.1em;font-size:.75rem;color:var(--berry)}
+.gq{font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.2}
+.gopts{display:flex;flex-wrap:wrap;gap:8px}
+.gopts button{font:inherit;font-weight:800;border:2px solid var(--felt);background:#fff;color:var(--ink);border-radius:12px;padding:6px 14px;cursor:pointer;transition:transform .15s}
+.gopts button:hover{transform:translateY(-2px) rotate(-1deg)}
+.gopts button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.gopts button.right{background:var(--mint);border-color:var(--mint)}
+.gopts button.wrong{background:var(--berry);border-color:var(--berry);color:#fff;text-decoration:line-through}
+.gr{font-weight:800}
+.quizlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.reveal{display:flex;flex-direction:column;gap:14px;animation:pop .4s ease-out}
+.fact{background:var(--sky);color:var(--ink);border-radius:14px;padding:10px 16px;max-width:60ch;font-weight:700}
+.fact::before{content:"VÍŠ, ŽE…?";display:block;font-family:var(--display);font-weight:800;letter-spacing:.1em;font-size:.75rem}
+/* animovaná rošáda na úvodu */
+.strip{position:relative;width:min(100%,380px);aspect-ratio:4/1;border:8px solid #6b4426;border-radius:10px;display:grid;grid-template-columns:repeat(4,1fr);container-type:inline-size;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.strip i{background:var(--light-sq)}.strip i:nth-child(odd){background:var(--dark-sq)}
+.strip b{position:absolute;top:0;width:25%;height:100%;display:grid;place-items:center;font-family:var(--glyph);font-size:19cqw;line-height:1;color:#fffdf5;font-weight:400;text-shadow:0 0 1px #111,2px 0 0 #111,-2px 0 0 #111,0 2px 0 #111,0 -2px 0 #111}
+.strip .k{left:0;animation:kwalk 4s ease-in-out infinite}
+.strip .r{left:75%;animation:rjump 4s ease-in-out infinite}
+@keyframes kwalk{0%,15%{left:0}40%,85%{left:50%}100%{left:0}}
+@keyframes rjump{0%,40%{left:75%;transform:none}55%{transform:translateY(-55%) rotate(-20deg)}68%,85%{left:25%;transform:none}100%{left:75%}}
+.stripl{display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,380px);text-align:center;font-family:var(--display);font-weight:800;color:#cfe9dc}
+/* velká rošáda: 5 polí a–e, král e→c, věž a→d */
+.strip.wide{grid-template-columns:repeat(5,1fr);aspect-ratio:5/1;width:min(100%,475px)}
+.stripl.wide{grid-template-columns:repeat(5,1fr);width:min(100%,475px)}
+.strip.wide b{width:20%;font-size:15cqw}
+.strip.wide .k{left:80%;animation-name:kwalkq}
+.strip.wide .r{left:0;animation-name:rjumpq}
+@keyframes kwalkq{0%,15%{left:80%}40%,85%{left:40%}100%{left:80%}}
+@keyframes rjumpq{0%,40%{left:0;transform:none}55%{transform:translateY(-55%) rotate(20deg)}68%,85%{left:60%;transform:none}100%{left:0}}
+.sides{display:flex;flex-direction:column;gap:14px}
+.side1{display:flex;flex-direction:column;gap:6px}
+.sidel{font-family:var(--display);font-weight:800;color:var(--sun);font-size:1.1rem}
+/* úvodní otázka: slova vyskočí jedno po druhém, otazník se pak houpe */
+.whyq{font-family:var(--display);font-weight:800;font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;color:var(--paper)}
+.whyq span{display:inline-block;opacity:0;animation:wordin .6s cubic-bezier(.3,1.6,.5,1) forwards}
+.whyq span:nth-child(1){animation-delay:.3s}
+.whyq span:nth-child(2){animation-delay:.55s}
+.whyq span:nth-child(3){animation-delay:.8s}
+.whyq .qm{color:var(--sun);transform-origin:50% 90%;animation:qin .7s cubic-bezier(.3,1.8,.5,1) 1.15s forwards,qwob 2.4s ease-in-out 2s infinite}
+@keyframes wordin{from{opacity:0;transform:translateY(60%) scale(.6)}to{opacity:1;transform:none}}
+@keyframes qin{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:scale(1.25)}}
+@keyframes qwob{0%,100%{opacity:1;transform:scale(1.25) rotate(0)}25%{opacity:1;transform:scale(1.4) rotate(-14deg)}50%{opacity:1;transform:scale(1.25) rotate(0)}75%{opacity:1;transform:scale(1.4) rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.whyq span{opacity:1}}
+.cap{font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--sun);text-align:center;animation:float 2.6s ease-in-out infinite}
+
+/* --- diplom --- */
+.diploma{background:var(--paper);color:var(--ink);border-radius:20px;padding:28px;border:6px double var(--sun);display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.diploma h2{color:var(--felt)}
+.diploma .seal{font-family:var(--glyph);font-size:4rem;color:var(--sun);text-shadow:0 0 2px #8a6400,2px 2px 0 #8a6400;line-height:1}
+.diploma input{font:inherit;font-family:var(--display);font-weight:800;font-size:1.6rem;text-align:center;border:0;border-bottom:3px dashed var(--felt);background:transparent;color:var(--felt);width:min(100%,14em);padding:2px 6px}
+.diploma input:focus-visible{outline:none;border-bottom-style:solid}
+.notation{font-family:var(--display);font-weight:800;font-size:2.2rem;color:var(--sun);letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<div class="deck">
+<div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide">
+  <div class="wrap">
+    <div class="hero">
+      <span class="eyebrow">Šachový kroužek · 8. lekce</span>
+      <h1>Rošáda</h1>
+      <p class="whyq"><span>Proč</span> <span>ji</span> <span>děláme</span><span class="qm">?</span></p>
+      
+    </div>
+    <div class="hero" style="align-items:center">
+      <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="k">♚&#xFE0E;</b><b class="r">♜&#xFE0E;</b></div>
+      <div class="stripl" aria-hidden="true"><span>e</span><span>f</span><span>g</span><span>h</span></div>
+      <p class="cap">Hop! Tohle je rošáda.<br>Za chvíli ji budete umět.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 rošáda -->
+<section class="slide">
+  <div class="wrap">
+    <div class="txt">
+      <span class="eyebrow">Část 1 · Rošáda</span>
+      <h2>Rošáda: král se schová do hradu</h2>
+      <p class="big">Táhnou král a věž <b>najednou</b>. Jen <b>jednou</b> za partii.</p>
+      <p class="big">Král jde <b>o dvě pole</b> k věži. Věž skočí přes krále a stoupne si vedle něj.</p>
+    </div>
+    <div class="txt">
+      <div class="sides" aria-hidden="true">
+        <div class="side1"><span class="sidel">Malá rošáda</span>
+          <div class="strip"><i></i><i></i><i></i><i></i><b class="k">♚&#xFE0E;</b><b class="r">♜&#xFE0E;</b></div>
+          <div class="stripl"><span>e</span><span>f</span><span>g</span><span>h</span></div></div>
+        <div class="side1"><span class="sidel">Velká rošáda</span>
+          <div class="strip wide"><i></i><i></i><i></i><i></i><i></i><b class="k">♚&#xFE0E;</b><b class="r">♜&#xFE0E;</b></div>
+          <div class="stripl wide"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 malá a velká -->
+<section class="slide">
+  <div class="wrap">
+    <div class="txt">
+      <span class="eyebrow">Část 1 · Rošáda</span>
+      <h2>Malá a velká</h2>
+      <div class="rules" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))">
+        <div class="rule ok" style="cursor:default;min-height:0"><span class="t">Malá rošáda</span><span class="s" style="display:block">Na stranu, kde je věž <b>blíž</b>.</span></div>
+        <div class="rule ok" style="cursor:default;min-height:0"><span class="t">Velká rošáda</span><span class="s" style="display:block">Na stranu, kde je věž <b>dál</b>.</span></div>
+      </div>
+      
+    </div>
+    <div class="boardbox" data-castle="demo"></div>
+  </div>
+</section>
+
+<!-- 8 kdy nesmí -->
+<section class="slide">
+  <div class="wrap">
+    <div class="txt">
+      <span class="eyebrow">Část 1 · Rošáda</span>
+      <h2>Kdy rošáda NEJDE</h2>
+      <p>Klikni na důvod a podívej se.</p>
+      <div class="reasons" id="reasons"></div>
+    </div>
+    <div class="boardbox" data-castle="why"></div>
+  </div>
+</section>
+
+<!-- příklady -->
+<section class="slide">
+  <div class="wrap">
+    <div class="txt">
+      <span class="eyebrow">Část 1 · Rošáda</span>
+      <h2>Může král udělat rošádu?</h2>    </div>
+    <div class="boardbox" data-castle="ex"></div>
+  </div>
+</section>
+
+<!-- 12 domácí úkol -->
+<section class="slide">
+  <div class="wrap">
+    <div class="txt">
+      <span class="eyebrow">Rošáda · Procvičování</span>
+      <h2>Smí bílý udělat rošádu?</h2>
+      <p>Klikni na řádek. Smí, nebo nesmí?</p>
+      <div class="hw" id="hw"></div>
+    </div>
+    <div class="boardbox" id="hwbox">
+      <div class="task" id="hwtask"></div>
+      <div class="board" id="hwboard"></div>
+      <div class="ctrl"><button class="btn" type="button" id="hwyes">Smí ✓</button><button class="btn ghost" type="button" id="hwno">Nesmí ✗</button></div>
+      <div class="say" id="hwsay">Vyber si řádek vlevo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 krytí -->
+<section class="slide">
+  <div class="wrap">
+    <div class="txt">
+      <span class="eyebrow">Část 2 · Krytí</span>
+      <h2>Krytí: kamarád ti hlídá záda</h2>
+      <div class="guess"><p class="gq">Na naši věž útočí dáma. Co uděláme?</p><div class="gopts"><button type="button" data-ok="0">Schováme věž pod stůl</button><button type="button" data-ok="1">Pošleme kamaráda, ať ji hlídá</button><button type="button" data-ok="0">Začneme brečet</button></div><p class="gr" hidden></p></div>
+      <div class="reveal" hidden><p><b>Krytí</b> = figuru hlídá jiná figura. Když ji soupeř sebere, sebereme mu ji zpátky.</p></div>
+    </div>
+    <div class="boardbox" data-board="kryti"></div>
+  </div>
+</section>
+
+<!-- 3 výměna -->
+<section class="slide">
+  <div class="wrap">
+    <div class="txt">
+      <span class="eyebrow">Část 3 · Výměna</span>
+      <h2>Výměna: ty mně, já tobě</h2>
+      <div class="guess"><p class="gq">Dáte kamarádovi kartičku a on vám taky. Jak se tomu říká?</p><div class="gopts"><button type="button" data-ok="0">Krádež</button><button type="button" data-ok="0">Kouzlo</button><button type="button" data-ok="1">Výměna</button></div><p class="gr" hidden></p></div>
+      <div class="reveal" hidden><p><b>Výměna</b> = já seberu tvoji figuru, ty sebereš moji. Obě mají stejnou cenu.</p>
+      <p>4 příklady. Najdi tah, kterým výměnu začneš.</p></div>
+    </div>
+    <div class="boardbox" data-board="vymena"></div>
+  </div>
+</section>
+
+<!-- 4 vazba absolutní -->
+<section class="slide">
+  <div class="wrap">
+    <div class="txt">
+      <span class="eyebrow">Část 4 · Vazba</span>
+      <h2>Vazba: přilepeno superlepidlem</h2>
+      <div class="guess"><p class="gq">Za jezdcem stojí král a míří na ně věž. Smí jezdec utéct?</p><div class="gopts"><button type="button" data-ok="0">Jasně, je to jezdec!</button><button type="button" data-ok="1">Ne, král by byl v šachu</button><button type="button" data-ok="0">Jen v úterý</button></div><p class="gr" hidden></p></div>
+      <div class="reveal" hidden><p><b>Vazba</b> = figura nemůže uhnout, protože za ní stojí něco cennějšího.</p>
+      <p>Když je za ní <b>král</b>, nesmí se hnout vůbec.</p></div>
+    </div>
+    <div class="boardbox" data-board="vazbaA"></div>
+  </div>
+</section>
+
+<!-- kvíz -->
+<section class="slide">
+  <div class="wrap solo">
+    <div class="txt">
+      <span class="eyebrow">Opakování</span>
+      <h2>Kdo je šachový génius?</h2>
+      <p>Kdo ví? Hlaste se!</p>
+      <div class="quizlist">
+<div class="guess"><p class="gq">1. Kam jde bílý král při malé rošádě?</p><div class="gopts"><button type="button" data-ok="0">a) f1</button><button type="button" data-ok="1">b) g1</button><button type="button" data-ok="0">c) h1</button><button type="button" data-ok="0">d) Na prázdniny k moři</button></div><p class="gr" hidden></p></div>
+<div class="guess"><p class="gq">2. Kam skočí bílá věž při velké rošádě?</p><div class="gopts"><button type="button" data-ok="0">a) b1</button><button type="button" data-ok="0">b) c1</button><button type="button" data-ok="1">c) d1</button></div><p class="gr" hidden></p></div>
+<div class="guess"><p class="gq">3. Král táhl a pak se vrátil zpátky. Smí ještě udělat rošádu?</p><div class="gopts"><button type="button" data-ok="0">a) Ano</button><button type="button" data-ok="1">b) Ne</button><button type="button" data-ok="0">c) Jen když hezky poprosí</button></div><p class="gr" hidden></p></div>
+<div class="guess"><p class="gq">4. Soupeř útočí na bílou věž h1. Smí bílý udělat malou rošádu?</p><div class="gopts"><button type="button" data-ok="1">a) Ano, napadená věž nevadí</button><button type="button" data-ok="0">b) Ne, nikdy</button><button type="button" data-ok="0">c) Jen o víkendu</button></div><p class="gr" hidden></p></div>
+<div class="guess"><p class="gq">5. Jezdec je ve vazbě a za ním stojí král. Co smí jezdec dělat?</p><div class="gopts"><button type="button" data-ok="0">a) Skákat kamkoli</button><button type="button" data-ok="1">b) Nic, musí stát</button><button type="button" data-ok="0">c) Tancovat</button></div><p class="gr" hidden></p></div>
+<div class="guess"><p class="gq">6. Seberu střelce a soupeř mi hned sebere střelce. Co to bylo?</p><div class="gopts"><button type="button" data-ok="1">a) Výměna</button><button type="button" data-ok="0">b) Vazba</button><button type="button" data-ok="0">c) Krytí</button></div><p class="gr" hidden></p></div>
+<div class="guess"><p class="gq">7. Pěšec stojí tak, že hlídá tvoji věž. Co to je?</p><div class="gopts"><button type="button" data-ok="0">a) Výměna</button><button type="button" data-ok="1">b) Krytí</button><button type="button" data-ok="0">c) Pěšec je špión</button></div><p class="gr" hidden></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- shrnutí -->
+<section class="slide">
+  <div class="wrap solo">
+    <div class="txt">
+      <span class="eyebrow">Shrnutí</span>
+      <h2>Co si dnes odneseme</h2>
+      <div class="summary">
+        <div><b>Rošáda</b><span>Král o dvě pole, věž přes něj. Jen jednou, ne ze šachu, ne přes ohrožené pole.</span></div>
+        <div><b>Krytí</b><span>Figuru hlídá jiná figura.</span></div>
+        <div><b>Výměna</b><span>Figura za stejně cennou figuru.</span></div>
+        <div><b>Vazba</b><span>Figura nemůže uhnout, za ní je něco cennějšího.</span></div>
+      </div>
+      <div class="note"><span class="who">Rada od trenéra:</span>V příští partii zkuste udělat rošádu do 10. tahu.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 diplom -->
+<section class="slide">
+  <div class="wrap solo">
+    <div class="diploma">
+      <div class="seal" aria-hidden="true">♚&#xFE0E;</div>
+      <span class="eyebrow" style="color:var(--felt)">Diplom</span>
+      <h2>Mistr rošády</h2>
+      <label for="diplname" style="font-weight:700">Tento diplom získává</label>
+      <input id="diplname" type="text" placeholder="jméno nebo celá třída" autocomplete="off">
+      <p>za to, že umí <b style="color:var(--berry)">krytí</b>, <b style="color:var(--berry)">výměnu</b>, <b style="color:var(--berry)">vazbu</b> a hlavně <b style="color:var(--berry)">rošádu</b>.</p>
+      <p class="notation" style="color:var(--felt)" id="diplcrowns"></p>
+      <button class="btn" type="button" id="party">Oslavit!</button>
+      <p style="font-size:.9rem">Trenér gratuluje a král si jde lehnout do rohu.</p>
+      <span class="brand"><span class="c">♛&#xFE0E;</span>ŠACHY<span class="uh">UH.cz</span></span>
+    </div>
+  </div>
+</section>
+
+</div>
+<nav class="bar" aria-label="Ovládání prezentace">
+  <button class="btn ghost" type="button" id="prev" aria-label="Předchozí">◀</button>
+  <span class="brand" aria-label="sachyuh.cz"><span class="c">♛&#xFE0E;</span>ŠACHY<span class="uh">UH.cz</span></span>
+  <div class="dots" id="dots"></div>
+  <span class="crowns" id="crowns" title="Korunky za vyřešené úkoly"><span class="g">♛&#xFE0E;</span><span id="cn">0</span></span>
+  <button class="snd" type="button" id="snd" aria-pressed="true">zvuk: zap</button>
+  <button class="btn" type="button" id="next" aria-label="Další">▶</button>
+</nav>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+(function(){
+const VS="︎", G={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"};
+const F="abcdefgh";
+const fi=s=>F.indexOf(s[0]), ri=s=>+s[1]-1, sq=(f,r)=>F[f]+(r+1);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const WRONG=["Bzzz! Tudy ne.","Hmm… to by se soupeř smál.","Skoro! Teda… vůbec ne. Zkus to znovu.","Ťuk ťuk. Kdo je tam? Špatný tah.","Trenér kroutí hlavou.","Ne-e. Ale nevzdávej to!"];
+const YAY=["Bomba!","Jsi šachový čaroděj!","Přesně tak!","Trenér tleská!","Paráda!"];
+
+function parse(str){const p={};str.trim().split(/\s+/).forEach((t,i)=>{p[t.slice(2)]={c:t[0],t:t[1],id:"p"+i+t}});return p}
+// pole mezi a a b (bez krajních), nebo null když nejsou na přímce
+function between(a,b){const df=fi(b)-fi(a),dr=ri(b)-ri(a);if(!(df===0||dr===0||Math.abs(df)===Math.abs(dr))||(df===0&&dr===0))return null;
+  const sf=Math.sign(df),sr=Math.sign(dr),out=[];let f=fi(a)+sf,r=ri(a)+sr;while(f!==fi(b)||r!==ri(b)){out.push(sq(f,r));f+=sf;r+=sr}return out}
+const diag=(a,b)=>Math.abs(fi(b)-fi(a))===Math.abs(ri(b)-ri(a));
+
+/* ---------- zvuk ---------- */
+let ac=null,sound=true;
+function tone(fr,t0,dur,type){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||"triangle";o.frequency.setValueAtTime(fr,ac.currentTime+t0);g.gain.setValueAtTime(.0001,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.2,ac.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t0+dur);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+dur+.05)}catch(e){}}
+const sfx={ok(){tone(523,0,.15);tone(659,.1,.15);tone(784,.2,.3)},bad(){tone(180,0,.25,"sawtooth");tone(120,.15,.3,"sawtooth")},boing(){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(300,ac.currentTime);o.frequency.exponentialRampToValueAtTime(900,ac.currentTime+.12);o.frequency.exponentialRampToValueAtTime(200,ac.currentTime+.35);g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.4);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.45)}catch(e){}},move(){tone(330,0,.06,"square")}};
+document.getElementById("snd").onclick=e=>{sound=!sound;e.currentTarget.textContent="zvuk: "+(sound?"zap":"vyp");e.currentTarget.setAttribute("aria-pressed",sound)};
+
+/* ---------- konfety a korunky ---------- */
+const cv=document.getElementById("fx"),cx=cv.getContext("2d");let parts=[],raf=0;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(n){if(reduce)return;cv.width=innerWidth;cv.height=innerHeight;const cols=["#ffc93c","#e8456b","#5fd49a","#4ab3ff","#fffaf0"];
+  for(let i=0;i<(n||90);i++)parts.push({x:innerWidth/2,y:innerHeight*.55,vx:(Math.random()-.5)*16,vy:-Math.random()*16-6,r:Math.random()*6+4,c:pick(cols),a:Math.random()*6,s:Math.random()<.15});
+  if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.y<cv.height+40);
+  parts.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.15;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;
+    if(p.s){cx.font="bold 22px serif";cx.fillText("♛",-8,8)}else cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
+  raf=parts.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+const won=new Set();
+function crown(key){if(won.has(key))return;won.add(key);document.getElementById("cn").textContent=won.size;const c=document.getElementById("crowns");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");updDipl()}
+function updDipl(){document.getElementById("diplcrowns").textContent=won.size+" × ♛"}
+
+/* ---------- šachovnice ---------- */
+function buildBoard(el){
+  el.innerHTML="";const sqs=document.createElement("div");sqs.className="sqs";
+  for(let r=7;r>=0;r--)for(let f=0;f<8;f++){const b=document.createElement("button");b.type="button";b.className="sq"+((f+r)%2===0?" d":"");b.dataset.sq=sq(f,r);b.setAttribute("aria-label",sq(f,r));
+    if(r===0){const s=document.createElement("span");s.className="co f";s.textContent=F[f];b.appendChild(s)}
+    if(f===0){const s=document.createElement("span");s.className="co r";s.textContent=r+1;b.appendChild(s)}
+    sqs.appendChild(b)}
+  const arr=document.createElementNS("http://www.w3.org/2000/svg","svg");arr.setAttribute("viewBox","0 0 8 8");arr.setAttribute("class","arr");
+  arr.innerHTML='<defs>'+["g","r","y"].map(k=>`<marker id="m${k}${uid}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0L10,5L0,10z" fill="${{g:"#16a05d",r:"#e8456b",y:"#e0a400"}[k]}"/></marker>`).join("")+'</defs><g></g>';
+  const pcs=document.createElement("div");pcs.className="pcs";
+  el.append(sqs,arr,pcs);const mid=uid++;return{sqs,arr,pcs,mid}}
+let uid=0;
+function placeEl(e,s){e.style.left=fi(s)*12.5+"%";e.style.top=(7-ri(s))*12.5+"%"}
+function drawPieces(B,pos){B.pcs.innerHTML="";B.els={};for(const s in pos){const p=pos[s],e=document.createElement("div");e.className="pc "+p.c;e.textContent=G[p.t]+VS;placeEl(e,s);B.pcs.appendChild(e);B.els[p.id]=e}}
+function drawArrows(B,list){const g=B.arr.querySelector("g");g.innerHTML=(list||[]).map(([a,b,k])=>{const x1=fi(a)+.5,y1=7-ri(a)+.5,x2=fi(b)+.5,y2=7-ri(b)+.5;const L=Math.hypot(x2-x1,y2-y1),sh=.32;return`<line class="${k||"y"}" x1="${x1}" y1="${y1}" x2="${x2-(x2-x1)/L*sh}" y2="${y2-(y2-y1)/L*sh}" marker-end="url(#m${k||"y"}${B.mid})"/>`}).join("")}
+
+/* hrací deska s kroky (stages) */
+function Puzzle(box,cfg){
+  box.innerHTML='<div class="task"></div><div class="board"></div><div class="say"></div><div class="ctrl"><button class="btn ghost" type="button" data-a="reset">↺ Znovu</button><button class="btn" type="button" data-a="next" hidden>Další ►</button></div>';
+  const task=box.querySelector(".task"),say=box.querySelector(".say"),nextB=box.querySelector('[data-a="next"]');
+  const B=buildBoard(box.querySelector(".board"));
+  let si=0,pos,sel=null,solved=false;
+  function talk(t,k){say.innerHTML=t;say.className="say"+(k?" "+k:"")}
+  function bubble(s,t){if(B.bub)B.bub.remove();B.bub=null;if(!s)return;const d=document.createElement("div");d.className="bubble";d.innerHTML=t;
+    d.style.left=Math.min(80,Math.max(20,(fi(s)+.5)*12.5))+"%";d.style.top=Math.max(4,(7-ri(s))*12.5)+"%";B.pcs.appendChild(d);B.bub=d}
+  function load(i){si=i;const st=cfg.stages[i];if(st.pos)pos=parse(st.pos);drawPieces(B,pos);drawArrows(B,st.arrows);sel=null;solved=!st.turn;
+    B.sqs.querySelectorAll(".sq").forEach(b=>b.classList.remove("sel","last"));
+    task.innerHTML=(st.turn?`<span class="side" style="background:${st.turn==="w"?"#fff":"#111"}"></span>`:"")+st.task;
+    talk(st.say||"",null);if(st.bubble)setTimeout(()=>bubble(...st.bubble),400);nextB.hidden=!(solved&&i<cfg.stages.length-1)}
+  function mv(a,b){const p=pos[a],cap=pos[b];if(cap){const e=B.els[cap.id];e.classList.add("gone")}delete pos[a];pos[b]=p;placeEl(B.els[p.id],b);
+    B.sqs.querySelectorAll(".sq").forEach(x=>x.classList.toggle("last",x.dataset.sq===a||x.dataset.sq===b));sfx.move()}
+  function finish(){solved=true;crown(cfg.key+si);sfx.ok();confetti();nextB.hidden=!(si<cfg.stages.length-1)}
+  B.sqs.addEventListener("click",e=>{const b=e.target.closest(".sq");if(!b)return;const s=b.dataset.sq,st=cfg.stages[si];if(solved||!st.turn)return;const p=pos[s];
+    if(p&&p.c===st.turn&&sel!==s){
+      if(st.stuck&&st.stuck[s]){const el=B.els[p.id];el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");sfx.boing();bubble(s,st.stuck.bub||"Nemůžu!");talk(st.stuck[s],"bad");if(st.stuck.done){drawArrows(B,st.stuck.arrows);finish();talk(st.stuck[s],"ok")}return}
+      B.sqs.querySelectorAll(".sq").forEach(x=>x.classList.toggle("sel",x===b));sel=s;return}
+    if(!sel)return;
+    const from=sel;sel=null;B.sqs.querySelectorAll(".sq").forEach(x=>x.classList.remove("sel"));
+    const r=st.check?st.check(from,s,pos):(st.answers||[]).find(a=>a.from===from&&a.to===s)||{ok:false};
+    if(!("ok" in r))r.ok=true;
+    if(!r.ok){talk(r.msg||pick(WRONG),"bad");sfx.bad();return}
+    mv(from,s);if(r.extra)setTimeout(()=>mv(r.extra.from,r.extra.to),250);
+    talk("<b>"+pick(YAY)+"</b> "+(r.msg||""),"ok");
+    if(r.arrows)drawArrows(B,r.arrows);bubble(null);
+    if(r.bubble)setTimeout(()=>bubble(...r.bubble),500);
+    if(r.reply)setTimeout(()=>{mv(r.reply.from,r.reply.to);bubble(r.reply.to,r.replyBubble||pick(["Mňam!","Beru!","Ha, mám tě!"]));if(r.replyMsg)talk(r.replyMsg,"ok")},900);
+    finish()});
+  box.querySelector('[data-a="reset"]').onclick=()=>load(si);
+  nextB.onclick=()=>load(si+1);
+  load(0);
+}
+/* statická deska */
+function Static(box,cfg){box.innerHTML='<div class="task"></div><div class="board"></div>';box.querySelector(".task").textContent=cfg.task;const B=buildBoard(box.querySelector(".board"));drawPieces(B,parse(cfg.pos));drawArrows(B,cfg.arrows);}
+
+/* ---------- obsah desek ---------- */
+const BOARDS={
+  kryti:{key:"kr",stages:[{pos:"wKg1 wRa1 wPa3 wRb5 bQc6 bKh8",turn:"w",task:"Bílý táhne: kryj věž na b5!",arrows:[["c6","b5","r"]],
+    say:"Klikni na figuru a pak na pole. Jsou dvě řešení.",bubble:["b5","Pomóc!"],
+    answers:[{from:"a1",to:"b1",bubble:["b5","Díky, brácho!"],msg:"Věž b1 hlídá věž b5.",arrows:[["c6","b5","r"],["b1","b5","g"]]},
+             {from:"a3",to:"a4",bubble:["b5","Díky, prcku!"],msg:"Pěšec a4 hlídá b5. I pěšec je bodyguard!",arrows:[["c6","b5","r"],["a4","b5","g"]]}]}]},
+  vymena:{key:"vy",stages:[
+    {pos:"wBa6 wKb6 bKb8 bBc8",turn:"w",task:"Příklad 1 z 4: bílý táhne",say:"Které figury se tu dají vyměnit?",answers:[{from:"a6",to:"c8",msg:"Střelec za střelce…",reply:{from:"b8",to:"c8"},replyMsg:"…a král bere zpátky. Střelec za střelce."}]},
+    {pos:"wRd1 wKe1 bRd8 bKe8",turn:"w",task:"Příklad 2 z 4: bílý táhne",answers:[{from:"d1",to:"d8",msg:"Bác!",reply:{from:"e8",to:"d8"},replyMsg:"Věž za věž. Fér obchod."}]},
+    {pos:"wKg3 wPf4 wPg5 bKf7 bPg7 bPh6",turn:"w",task:"Příklad 3 z 4: bílý táhne",answers:[{from:"g5",to:"h6",msg:"Pěšec bere pěšce…",reply:{from:"g7",to:"h6"},replyMsg:"…a druhý pěšec bere zpátky. Pěšec za pěšce."}]},
+    {pos:"wNg1 wKh1 bKg3 bNh3",turn:"w",task:"Příklad 4 z 4: bílý táhne",answers:[{from:"g1",to:"h3",msg:"Hop!",reply:{from:"g3",to:"h3"},replyMsg:"Jezdec za jezdce. Zbyli jen králové: remíza!"}]}]},
+  vazbaA:{key:"va",stages:[
+    {pos:"bKb7 bNb6 wKd4 wRb1",turn:"b",task:"Černý táhne: zkus utéct jezdcem!",arrows:[["b1","b7","r"]],say:"Klikni na černého jezdce.",bubble:["b6","Chci pryč!"],
+      stuck:{b6:"Jezdec: „Nemůžu! Král by byl v šachu.“ Jezdec je ve <b>vazbě</b>.",bub:"Jsem přilepenej!",done:true,arrows:[["b1","b7","r"]]}},
+    {turn:"w",task:"Teď bílý: jak jezdce vyhrát?",arrows:[["b1","b7","r"]],say:"Jezdec se nemůže hnout. Zaútoč na něj!",
+      answers:[{from:"d4",to:"c5",bubble:["b6","Mamííí!"],msg:"Jezdec nemůže utéct. Příště ho sebereme!",arrows:[["b1","b7","r"],["c5","b6","g"]]}]}]},
+  vazbaR:{key:"vr",stages:[
+    {pos:"bKg7 bQg6 wRg1 wKh1",turn:"b",task:"Černý táhne: kam s dámou?",arrows:[["g1","g7","r"]],say:"Zkus táhnout dámou, kam chceš.",bubble:["g6","Kam mám jít?"],
+      check(a,b,pos){if(a!=="g6")return{ok:false,msg:"Tady jde o dámu. Klikni na ni."};
+        const path=between(a,b);if(!path||path.some(s=>pos[s])||(pos[b]&&pos[b].c==="b"))return{ok:false,msg:"Tam dáma vůbec nedojde."};
+        if(b[0]!=="g")return{ok:false,msg:"NESMÍ! Král by byl v šachu. Dáma smí jen po sloupci g."};
+        if(b==="g1")return{msg:"Dáma sebrala věž…",reply:{from:"h1",to:"g1"},replyMsg:"…a král sebral dámu. Špatný obchod!"};
+        return{msg:"Dáma popojela…",reply:{from:"g1",to:b},replyMsg:"…a věž ji sežrala. Ňam."}}},
+    {pos:"bKh8 bQd7 bBd6 wRd2 wRd1 wPg2 wPh2 wKh1",turn:"b",task:"Černý táhne: uteč střelcem",arrows:[["d2","d7","r"]],say:"Střelec smí kamkoli. Zkus to!",bubble:["d6","Já jsem volný!"],
+      check(a,b,pos){if(a!=="d6")return{ok:false,msg:"Dámu nech být, zkus střelce."};
+        const path=between(a,b);if(!path||!diag(a,b)||path.some(s=>pos[s])||(pos[b]&&pos[b].c==="b"))return{ok:false,msg:"Střelec chodí jen šikmo a nepřeskakuje."};
+        return{msg:"Střelec utekl, hurá…",reply:{from:"d2",to:"d7"},replyMsg:"…jenže věž sežrala dámu. Ups! Táhnout smíš, ale mrzí to."}}}]},
+  rosada:{key:"ro",stages:[
+    {pos:"wRa1 wPa2 wPb2 wPc2 wPe4 wKe1 wPf2 wPg2 wPh2 wRh1 bRa8 bPa7 bPb7 bPc7 bPd6 bKe8 bPf7 bPg7 bPh7 bRh8",turn:"w",task:"Bílý: udělej malou rošádu",say:"Klikni na krále a pak o dvě pole doprava. Věž skočí sama.",
+      answers:[{from:"e1",to:"g1",extra:{from:"h1",to:"f1"},bubble:["g1","Konečně v bezpečí!"],msg:"Malá rošáda! Král je v bezpečí za pěšci."}]},
+    {turn:"b",task:"Černý: udělej velkou rošádu",say:"Teď černý král o dvě pole doleva.",
+      answers:[{from:"e8",to:"c8",extra:{from:"a8",to:"d8"},bubble:["c8","Já taky!"],msg:"Velká rošáda! Věž skočila na d8."}]}]},
+};
+const STATIC={
+  c1:{task:"Kdo může udělat rošádu?",pos:"wRa1 wPa2 wPb2 wPc2 wKe1 wPf2 wPg2 wPh2 wRh1 wBc8 bRa8 bPa7 bPb7 bPc7 bKe8 bNg8 bPf7 bPg7 bPh7 bRh8 bQe4",arrows:[["e4","e1","r"]]},
+  c2:{task:"Kdo může udělat rošádu?",pos:"wRa1 wPa2 wPb2 wKe1 wPf2 wPg2 wPh2 wRh1 bRa8 bPa7 bPb7 bKd8 bPf7 bPg7 bPh7 bRh8 bPc2 bNh3",arrows:[["c2","d1","r"],["h3","g1","r"]]},
+  c3:{task:"a) bílý na tahu   b) černý na tahu",pos:"wRa1 wPa2 wBa5 wBb3 wKe1 wPf2 wPg3 wPh2 wRh1 bRa8 bPa7 bPb7 bKe8 bPg6 bBg7 bPh7 bRh8 bBe4",arrows:[["a5","d8","y"],["b3","g8","y"],["e4","b1","r"],["e4","h1","r"]]},
+};
+const QUIZ={
+  c1:[["Může bílý udělat malou rošádu?",0,"Ne. Král je v šachu."],["Může bílý udělat velkou rošádu?",0,"Ne. Král je v šachu."],
+      ["Může černý udělat malou rošádu?",0,"Ne. Překáží jezdec g8."],["Může černý udělat velkou rošádu?",0,"Ne. Překáží bílý střelec c8."]],
+  c2:[["Může bílý udělat malou rošádu?",0,"Ne. Jezdec hlídá g1."],["Může bílý udělat velkou rošádu?",0,"Ne. Pěšec hlídá d1."],
+      ["Může černý udělat rošádu?",0,"Ne. Král už táhl."]],
+  c3:[["a) Bílý na tahu: může malou rošádu?",1,"Ano! Napadená věž nevadí."],["a) Bílý na tahu: může velkou rošádu?",1,"Ano! Přes b1 jde jen věž."],
+      ["b) Černý na tahu: může malou rošádu?",0,"Ne. Střelec b3 hlídá g8."],["b) Černý na tahu: může velkou rošádu?",0,"Ne. Střelec a5 hlídá d8."]],
+};
+
+document.querySelectorAll("[data-board]").forEach(el=>{const k=el.dataset.board;BOARDS[k]?Puzzle(el,BOARDS[k]):Static(el,STATIC[k])});
+document.querySelectorAll("[data-quiz]").forEach(el=>{const k=el.dataset.quiz;QUIZ[k].forEach(([q,a,why],i)=>{
+  const d=document.createElement("div");d.className="q";d.innerHTML=`<span class="qt">${q}</span><span class="yn"><button type="button" data-v="1">Ano</button><button type="button" data-v="0">Ne</button></span><span class="why"></span>`;
+  d.querySelectorAll("button").forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===a;d.querySelectorAll("button").forEach(x=>x.classList.remove("right","wrong"));b.classList.add(ok?"right":"wrong");
+    d.querySelector(".why").textContent=ok?why:"Zkus se podívat ještě jednou.";if(ok){sfx.ok();crown(k+i);confetti(40)}else sfx.bad()});
+  el.appendChild(d)})});
+
+
+/* ---------- rošáda: animované příklady ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const BASE="wKe1 bKa8 ";
+const CWHY=[
+ {t:"Král je v šachu",pos:"wRh1 bRe8",wing:"k",ok:false,fail:{kind:"check",from:"e8"},why:"NE! Ze šachu se rošádou neutíká."},
+ {t:"Král jde přes hlídané pole",pos:"wRh1 bRf8",wing:"k",ok:false,fail:{kind:"attack",sq:"f1",from:"f8"},why:"NE! Král nesmí jít přes pole, kam míří soupeř."},
+ {t:"Král by skončil v šachu",pos:"wRh1 bRg8",wing:"k",ok:false,fail:{kind:"attack",sq:"g1",from:"g8"},why:"NE! Do šachu se nesmí nikdy."},
+ {t:"Něco stojí v cestě",pos:"wRh1 wNg1",wing:"k",ok:false,fail:{kind:"block",sq:"g1"},why:"NE! Rošáda nepřeskakuje figury."},
+ {t:"Král už táhl",pos:"wRh1",wing:"k",ok:false,pre:[["e1","e2"],["e2","e1"]],fail:{kind:"moved",sq:"e1"},why:"NE! I když se král vrátil, už táhl."},
+ {t:"Věž už táhla",pos:"wRh1",wing:"k",ok:false,pre:[["h1","h3"],["h3","h1"]],fail:{kind:"moved",sq:"h1"},why:"NE! Touto věží už rošáda nejde."},
+ {t:"ALE: věž je napadená",pos:"wRh1 bRh8",wing:"k",ok:true,arrows:[["h8","h1"]],rookSay:"Na mě můžou mířit!",why:"ANO! Věži to nevadí."},
+ {t:"ALE: věž jde přes hlídané pole",pos:"wRa1 bRb8",wing:"q",ok:true,arrows:[["b8","b1"]],rookSay:"Já tudy jít smím!",why:"ANO! Hlídat se musí jen král."},
+];
+const CEX=[
+ {t:"Příklad 1",pos:"wRh1",wing:"k",ok:true,why:"ANO! Cesta je volná."},
+ {t:"Příklad 2",pos:"wRh1 bRe8",wing:"k",ok:false,fail:{kind:"check",from:"e8"},why:"NE! Král je v šachu."},
+ {t:"Příklad 3",pos:"wRh1 bRf8",wing:"k",ok:false,fail:{kind:"attack",sq:"f1",from:"f8"},why:"NE! Král by šel přes hlídané pole."},
+ {t:"Příklad 4",pos:"wRh1 bRh8",wing:"k",ok:true,arrows:[["h8","h1"]],rookSay:"Na mě můžou mířit!",why:"ANO! Věž napadená být smí."},
+ {t:"Příklad 5",pos:"wRa1 bRd8",wing:"q",ok:false,fail:{kind:"attack",sq:"d1",from:"d8"},why:"NE! Král by šel přes hlídané pole."},
+ {t:"Příklad 6",pos:"wRh1 wNg1",wing:"k",ok:false,fail:{kind:"block",sq:"g1"},why:"NE! Jezdec stojí v cestě."},
+ {t:"Příklad 7",pos:"wRa1 bRb8",wing:"q",ok:true,arrows:[["b8","b1"]],rookSay:"Já tudy jít smím!",why:"ANO! Hlídaným polem jde jen věž."},
+ {t:"Příklad 8",pos:"wRh1 bBb4",wing:"k",ok:false,fail:{kind:"check",from:"b4"},why:"NE! Střelec dává šach."},
+ {t:"Příklad 9",pos:"wRh1 bRg8",wing:"k",ok:false,fail:{kind:"attack",sq:"g1",from:"g8"},why:"NE! Král by skončil v šachu."},
+ {t:"Příklad 10",pos:"wRa1",wing:"q",ok:true,why:"ANO! Cesta je volná."},
+ {t:"Příklad 11",pos:"wRh1 bBc4",wing:"k",ok:false,fail:{kind:"attack",sq:"f1",from:"c4"},why:"NE! Střelec hlídá f1."},
+ {t:"Příklad 12",pos:"wRh1 bBe4",wing:"k",ok:true,arrows:[["e4","h1"]],rookSay:"Střelec? Mně to nevadí!",why:"ANO! Napadená věž nevadí."},
+ {t:"Příklad 13",pos:"wRa1 bRc8",wing:"q",ok:false,fail:{kind:"attack",sq:"c1",from:"c8"},why:"NE! Král by skončil v šachu."},
+ {t:"Příklad 14",pos:"wRa1 wNb1",wing:"q",ok:false,fail:{kind:"block",sq:"b1"},why:"NE! Jezdec stojí v cestě."},
+ {t:"Příklad 15",pos:"wRh1",wing:"k",ok:false,pre:[["e1","f1"],["f1","e1"]],fail:{kind:"moved",sq:"e1"},why:"NE! Král už táhl."},
+ {t:"Příklad 16",pos:"wRa1 bBd3",wing:"q",ok:true,arrows:[["d3","b1"]],rookSay:"Já tudy jít smím!",why:"ANO! Střelec hlídá b1, ale tam jde jen věž."},
+];
+const CDEMO=[
+ {t:"Malá rošáda",pos:"wRa1 wRh1 wPa2 wPb2 wPc2 wPd2 wPe2 wPf2 wPg2 wPh2",wing:"k",ok:true,why:"Malá: král o dvě pole k bližší věži, věž přes něj."},
+ {t:"Velká rošáda",pos:"wRa1 wRh1 wPa2 wPb2 wPc2 wPd2 wPe2 wPf2 wPg2 wPh2",wing:"q",ok:true,why:"Velká: král o dvě pole k vzdálenější věži, věž přes něj."},
+];
+function CastleEx(box,list,demo,onLoad){
+  box.innerHTML='<div class="task"></div><div class="board"></div><div class="say"></div><div class="ctrl">'+
+    (demo?'<button class="btn" type="button" data-a="play">▶ Přehrát</button>':'<button class="btn" type="button" data-a="yes">Ano ✓</button><button class="btn ghost" type="button" data-a="no">Ne ✗</button>')+
+    '<button class="btn ghost" type="button" data-a="reset">↺</button><button class="btn" type="button" data-a="next">'+(demo?"Velká ►":"Další příklad ►")+'</button></div>';
+  const task=box.querySelector(".task"),say=box.querySelector(".say"),B=buildBoard(box.querySelector(".board"));
+  const btn=a=>box.querySelector(`[data-a="${a}"]`);
+  let i=0,pos,busy=false,done=false,run=0;
+  const sqEl=s=>B.sqs.querySelector(`[data-sq="${s}"]`);
+  function talk(t,k){say.innerHTML=t;say.className="say"+(k?" "+k:"")}
+  function bubble(s,t){if(B.bub)B.bub.remove();B.bub=null;if(!s)return;const d=document.createElement("div");d.className="bubble";d.innerHTML=t;
+    d.style.left=Math.min(80,Math.max(20,(fi(s)+.5)*12.5))+"%";d.style.top=Math.max(4,(7-ri(s))*12.5)+"%";B.pcs.appendChild(d);B.bub=d}
+  function mv(a,b,jump){const p=pos[a];delete pos[a];pos[b]=p;const e=B.els[p.id];if(jump){e.classList.remove("jump");void e.offsetWidth;e.classList.add("jump")}placeEl(e,b);sfx.move()}
+  function load(n){run++;i=(n+list.length)%list.length;const ex=list[i];pos=parse(BASE+ex.pos);drawPieces(B,pos);drawArrows(B,[]);busy=false;done=false;
+    B.sqs.querySelectorAll(".sq").forEach(x=>x.classList.remove("danger","good","sel","last"));
+    task.textContent=list.length>1&&!demo?`${ex.t} z ${list.length}: ${ex.wing==="k"?"malá":"velká"} rošáda`:ex.t;
+    if(demo){talk("Klikněte na ▶ Přehrát.");btn("next").textContent=list.length>2?"Další ►":(i===0?"Velká ►":"◄ Malá");if(onLoad)onLoad(i)}
+    else{talk("Může bílý udělat rošádu? Hlaste se!");btn("yes").disabled=btn("no").disabled=false;btn("yes").className="btn";btn("no").className="btn ghost"}}
+  async function play(){if(busy)return;busy=true;const my=run,ex=list[i],r=ex.wing==="k"?{path:["f1","g1"],between:["f1","g1"],rf:"h1",rt:"f1"}:{path:["d1","c1"],between:["d1","c1","b1"],rf:"a1",rt:"d1"};
+    const live=()=>my===run,f=ex.fail||{};
+    if(ex.pre){bubble("e1",ex.pre[0][0]==="e1"?"Jdu se projít!":"");if(ex.pre[0][0]!=="e1")bubble(ex.pre[0][0],"Jdu se projít!");
+      for(const [a,b] of ex.pre){await sleep(650);if(!live())return;mv(a,b)}await sleep(600);if(!live())return}
+    if(ex.arrows){drawArrows(B,ex.arrows.map(a=>[...a,"r"]));ex.arrows.forEach(a=>sqEl(a[1]).classList.add("good"));bubble(r.rf,ex.rookSay||"");await sleep(1300);if(!live())return}
+    if(f.kind==="moved"){sqEl(f.sq).classList.add("danger");bubble(f.sq,f.sq==="e1"?"Já už jsem chodil…":"Já už jsem táhla…");return finish(ex)}
+    if(f.kind==="check"){drawArrows(B,[[f.from,"e1","r"]]);sqEl("e1").classList.add("danger");const e=B.els[pos.e1.id];e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");sfx.boing();bubble("e1","Au! Jsem v šachu!");return finish(ex)}
+    if(f.kind==="block"){sqEl(f.sq).classList.add("danger");const e=B.els[pos[f.sq].id];e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");sfx.boing();bubble(f.sq,"Tudy ne!");return finish(ex)}
+    let k="e1";
+    for(const s2 of r.path){await sleep(450);if(!live())return;
+      if(f.kind==="attack"&&f.sq===s2){drawArrows(B,[[f.from,s2,"r"]]);sqEl(s2).classList.add("danger");sfx.boing();bubble(k,"Au! Tam je to hlídané!");
+        if(k!=="e1"){await sleep(900);if(!live())return;mv(k,"e1")}return finish(ex)}
+      mv(k,s2);k=s2}
+    await sleep(250);if(!live())return;mv(r.rf,r.rt,true);await sleep(500);if(!live())return;bubble(k,demo?"Hotovo!":"Jsem v bezpečí!");finish(ex)}
+  function finish(ex){busy=false;done=true;talk(ex.why,ex.ok?"ok":"bad");if(ex.ok)confetti(demo?40:70)}
+  function answer(v){if(done||busy)return;const ex=list[i],ok=v===ex.ok;btn("yes").disabled=btn("no").disabled=true;
+    btn(v?"yes":"no").className="btn "+(ok?"":"ghost");
+    if(ok){sfx.ok();crown("cx"+i);talk("<b>"+pick(YAY)+"</b> Podívejte se:","ok")}else{sfx.bad();talk("Ne-e! Podívejte se:","bad")}
+    setTimeout(play,700)}
+  if(demo)btn("play").onclick=()=>{if(done)load(i);setTimeout(play,done?300:0)};
+  else{btn("yes").onclick=()=>answer(true);btn("no").onclick=()=>answer(false)}
+  btn("reset").onclick=()=>load(i);btn("next").onclick=()=>load(i+1);
+  load(0);return{show(n){load(n);setTimeout(play,350)}}}
+const reasonsEl=document.getElementById("reasons");let whyApi=null;
+CWHY.forEach((ex,n)=>{const b=document.createElement("button");b.type="button";b.className="rsn"+(ex.ok?" yes":"");
+  b.innerHTML=`<span class="m">${ex.ok?"ANO":"NE"}</span><span>${ex.t}</span>`;b.onclick=()=>whyApi.show(n);reasonsEl.appendChild(b)});
+document.querySelectorAll("[data-castle]").forEach(el=>{const k=el.dataset.castle;
+  if(k==="demo")CastleEx(el,CDEMO,true);else if(k==="why")whyApi=CastleEx(el,CWHY,true,n=>[...reasonsEl.children].forEach((b,j)=>b.classList.toggle("cur",j===n)));else CastleEx(el,CEX,false)});
+/* hádanky */
+const GOOD=["Správně!","Přesně!","Trefa!"],FUNNY=["Haha, to ne!","Dobrý pokus, ale ne.","To by bylo vtipné, ale ne."];
+document.querySelectorAll(".guess").forEach((g,gi)=>{const nx=g.nextElementSibling,rev=nx&&nx.classList.contains("reveal")?nx:null,gr=g.querySelector(".gr");
+  g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==="1";
+    if(ok){g.querySelectorAll("button").forEach(x=>{x.disabled=true});b.classList.add("right");gr.textContent=pick(GOOD);gr.hidden=false;if(rev)rev.hidden=false;sfx.ok();crown("g"+gi);confetti(50)}
+    else{b.classList.add("wrong");b.disabled=true;gr.textContent=pick(FUNNY)+" Kdo to zkusí jinak?";gr.hidden=false;sfx.boing()}})});
+
+/* pravidla – karty */
+document.querySelectorAll("#rules .rule").forEach(r=>r.onclick=()=>{r.classList.add("open");sfx.boing()});
+
+/* ---------- domácí úkol ---------- */
+const HW=[["a","Ke1, Vh1","Vd8","bRd8",1,"Smí. Věž hlídá d1, to nevadí."],
+  ["b","Ke1, Vh1","Vf8","bRf8",0,"Nesmí. Věž hlídá f1."],
+  ["c","Ke1, Vh1","Vf8, Pf5","bRf8 bPf5",1,"Smí. Pěšec f5 věž zastaví."],
+  ["d","Ke1, Vh1","Sb4","bBb4",0,"Nesmí. Král je v šachu."],
+  ["e","Ke1, Vh1, Pd2","Sb4","bBb4 wPd2",1,"Smí. Pěšec d2 je štít."],
+  ["f","Ke1, Vh1","Jg4","bNg4",1,"Smí. Jezdec nehlídá f1 ani g1."],
+  ["g","Ke1, Vh1","Jg3","bNg3",0,"Nesmí. Jezdec hlídá f1."],
+  ["h","Ke1, Va1","Sc1","bBc1",0,"Nesmí. Střelec překáží."],
+  ["i","Ke1, Va1","Vb8","bRb8",1,"Smí! Přes b1 jde jen věž."],
+  ["j","Ke1, Va1","Pe2","bPe2",0,"Nesmí. Pěšec hlídá d1."]];
+const hwB=buildBoard(document.getElementById("hwboard")),hwEl=document.getElementById("hw"),hwSay=document.getElementById("hwsay");let hwCur=0;const hwRes={};
+HW.forEach((h,i)=>{const b=document.createElement("button");b.type="button";b.className="hwb";b.innerHTML=`<span class="l">${h[0]})</span><span>${h[1]} <span style="opacity:.6">×</span> ${h[2]}</span><span class="st"></span>`;b.onclick=()=>hwShow(i);hwEl.appendChild(b)});
+function hwShow(i){hwCur=i;const h=HW[i];const ws=h[1].includes("Vh1")?"wRh1":"wRa1";drawPieces(hwB,parse("wKe1 "+ws+" "+h[3]));drawArrows(hwB,[]);
+  document.getElementById("hwtask").textContent=`${h[0]}) bílý: ${h[1]}   černý: ${h[2]}`;
+  [...hwEl.children].forEach((b,j)=>b.classList.toggle("cur",j===i));
+  hwSay.className="say";hwSay.textContent=hwRes[i]!=null?h[5]:(h[1].includes("Vh1")?"Král půjde přes f1 na g1.":"Král půjde přes d1 na c1.")}
+function hwAns(v){const h=HW[hwCur],ok=v===h[4];const b=hwEl.children[hwCur];
+  if(ok){hwRes[hwCur]=1;b.classList.add("good");b.classList.remove("miss");b.querySelector(".st").textContent=h[4]?"smí ✓":"nesmí ✗";hwSay.className="say ok";hwSay.innerHTML="<b>"+pick(YAY)+"</b> "+h[5];sfx.ok();crown("hw"+hwCur);confetti(40);
+    setTimeout(()=>{const nx=HW.findIndex((_,j)=>j>hwCur&&hwRes[j]==null);if(nx>=0&&hwCur===HW.indexOf(h))hwShow(nx)},2200)}
+  else{b.classList.add("miss");hwSay.className="say bad";hwSay.textContent=pick(WRONG)+" Kam míří černá figura?";sfx.bad()}}
+document.getElementById("hwyes").onclick=()=>hwAns(1);document.getElementById("hwno").onclick=()=>hwAns(0);
+hwShow(0);
+
+/* ---------- navigace ---------- */
+const slides=[...document.querySelectorAll(".slide")],dots=document.getElementById("dots");let cur=0;
+slides.forEach((_,i)=>{const d=document.createElement("button");d.type="button";d.className="dot";d.setAttribute("aria-label","Snímek "+(i+1));d.onclick=()=>go(i);dots.appendChild(d)});
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle("on",j===cur));[...dots.children].forEach((d,j)=>d.classList.toggle("on",j===cur));slides[cur].scrollTop=0;fit();
+  if(cur===slides.length-1){updDipl();setTimeout(()=>confetti(160),300)}}
+// zmenší obsah snímku, aby se vešel na obrazovku bez posouvání
+function fit(){const s=slides[cur],w=s&&s.querySelector(".wrap,.diploma");if(!w)return;
+  for(let k=0;k<5;k++){const z=+w.style.zoom||1,avail=s.clientHeight-68,h=w.getBoundingClientRect().height/z;
+    const nz=Math.max(.45,Math.min(1,avail/h));if(Math.abs(nz-z)<.01)break;w.style.zoom=nz}
+  s.style.overflowY=s.scrollHeight-s.clientHeight>8?"auto":"hidden"}
+addEventListener("resize",fit);
+const fitRO=new ResizeObserver(()=>fit());slides.forEach(s=>{const w=s.querySelector(".wrap");if(w)fitRO.observe(w)});
+document.getElementById("prev").onclick=()=>go(cur-1);document.getElementById("next").onclick=()=>go(cur+1);
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(["ArrowRight","PageDown"].includes(e.key)){go(cur+1);e.preventDefault()}if(["ArrowLeft","PageUp"].includes(e.key)){go(cur-1);e.preventDefault()}});
+document.getElementById("party").onclick=()=>{sfx.ok();confetti(200)};
+updDipl();go(0);
+})();
+</script>
+
+</body></html>
