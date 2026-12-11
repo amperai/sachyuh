@@ -267,6 +267,39 @@
         fen: '8/1p2RpK1/6b1/p1n2k2/5P2/P7/1PP5/8 w - - 0 1',
         reseni: ['e7e5', 'f5f4', 'e5c5'],
       },
+      // Rošáda, krytí a vazba (8. lekce); reseni může mít i víc správných variant
+      {
+        id: 'rosada-strana', skupina: '8. lekce — Rošáda',
+        nazev: 'Rošáda 1',
+        popis: 'Bílý táhne. Na kterou stranu smí udělat rošádu? Udělej ji.',
+        fen: '6k1/5ppp/8/8/2b1P3/8/PPP2PPP/R3K2R w KQ - 0 1',
+        reseni: ['e1c1'],
+      },
+      {
+        id: 'rosada-mat', skupina: '8. lekce — Rošáda',
+        nazev: 'Rošáda 2',
+        popis: 'Bílý táhne. Která rošáda je lepší? Udělej ji.',
+        fen: '4rkr1/ppp1p1pp/8/8/8/2NB4/PPP3PP/R3K2R w KQ - 0 1',
+        reseni: ['e1g1'],
+      },
+      {
+        id: 'rosada-kryti', skupina: '8. lekce — Rošáda',
+        nazev: 'Rošáda 3',
+        popis: 'Bílý táhne.',
+        fen: '6k1/5ppp/8/7N/4q3/2P5/PP1P3P/2K3BR w - - 0 1',
+        reseni: ['h5g3'],
+      },
+      {
+        id: 'rosada-vazba', skupina: '8. lekce — Rošáda',
+        nazev: 'Rošáda 4',
+        popis: 'Bílý táhne.',
+        fen: '3rkr2/pp1p1ppp/8/8/8/4n1K1/PP5P/R3R3 w - - 0 1',
+        reseni: [
+          ['g3f3', 'd7d5', 'f3e3'],
+          ['g3f2', 'd7d5', 'f2e3'],
+          ['g3f4', 'd7d5', 'f4e3'],
+        ],
+      },
     ];
 
     const STORAGE_KEY = 'sachyuh-zak';
@@ -382,7 +415,8 @@
     let cg = null;
     let hraId = 0;
     let hrac = 'w';  // barva žáka
-    let krok = 0;    // index dalšího tahu v ukol.reseni
+    let krok = 0;    // index dalšího tahu v řešení
+    let linie = [];  // varianty řešení, které ještě odpovídají zahraným tahům
 
     function dests() {
       const d = new Map();
@@ -418,6 +452,7 @@
       chess = new Chess(u.fen);
       hrac = chess.turn();
       krok = 0;
+      linie = u.reseni ? (Array.isArray(u.reseni[0]) ? u.reseni : [u.reseni]) : [];
       $('hraNazev').textContent = u.nazev;
       $('hraPopis').textContent = u.popis;
       ukaz('hra');
@@ -451,12 +486,14 @@
     // Úloha s pevným řešením: špatný tah se vrátí, soupeřův tah zahraje počítač
     function tahUlohy(from, to) {
       const m = chess.move({ from, to, promotion: 'q' });
-      if (m.lan !== ukol.reseni[krok]) {
+      const dalsi = linie.filter(l => l[krok] === m.lan);
+      if (!dalsi.length) {
         chess.undo();
         syncBoard();
         zprava('To není ono. Zkus jiný tah.', 'err');
         return;
       }
+      linie = dalsi;
       krok++;
       if (hotovaUloha([from, to])) return;
       syncBoard([from, to], true);
@@ -464,7 +501,7 @@
       const id = hraId;
       setTimeout(() => {
         if (id !== hraId) return;
-        const uci = ukol.reseni[krok++];
+        const uci = linie[0][krok++];
         const o = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
         if (hotovaUloha([o.from, o.to])) return;
         syncBoard([o.from, o.to]);
@@ -473,10 +510,10 @@
     }
 
     function hotovaUloha(lastMove) {
-      if (krok < ukol.reseni.length) return false;
+      if (krok < linie[0].length) return false;
       syncBoard(lastMove, true);
       zprava('🎉 Výborně, úloha je vyřešená!', 'ok');
-      odesliSplneni(Math.ceil(ukol.reseni.length / 2));
+      odesliSplneni(Math.ceil(linie[0].length / 2));
       return true;
     }
 
