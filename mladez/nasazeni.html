@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turnaj každý s každým – nasazení, odpočet, výsledky</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--bg:#fff9ed;--ink:#10264b;--acc:#27866c;--warn:#e8a33d;--end:#ef715e;--card:#fff}
+  body{margin:0;background:var(--bg);color:var(--ink);font:500 16px system-ui,sans-serif;min-height:100vh}
+  header{display:flex;align-items:center;gap:10px;padding:6px 14px;border-bottom:2px solid #0001}
+  header h1{font-size:19px;margin:0;flex:1}
+  button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:6px 12px;cursor:pointer;background:var(--ink);color:#fff}
+  button.sec{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+  button.acc{background:var(--acc)}
+  button:disabled{opacity:.4;cursor:default}
+  main{display:grid;grid-template-columns:minmax(220px,260px) 1fr;gap:10px;padding:10px}
+  body.show main{grid-template-columns:1fr}
+  body.show #setup{display:none}
+  .card{background:var(--card);border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px #0001}
+  #setup{align-self:start}
+  #setup label{display:block;font-weight:600;margin:8px 0 4px}
+  textarea{width:100%;min-height:200px;font:inherit;padding:10px;border-radius:10px;border:2px solid #0002;resize:vertical}
+  input[type=number]{width:80px;font:inherit;padding:6px;border-radius:8px;border:2px solid #0002}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .hint{font-size:13px;opacity:.7;margin-bottom:0}
+  #view{display:flex;flex-direction:column;gap:10px;min-width:0}
+  #timerBox{display:flex;align-items:center;gap:20px}
+  #timerBox .side{flex:1}
+  #timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:clamp(48px,11vh,140px);line-height:1;transition:color .3s}
+  #timerBox.warn #timer{color:var(--warn)}
+  #timerBox.end #timer{color:var(--end);animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  #bar{height:10px;background:#0001;border-radius:5px;overflow:hidden;margin:0 0 10px}
+  #bar div{height:100%;background:var(--acc);width:100%;transition:width .25s linear}
+  #timerBox.warn #bar div{background:var(--warn)}
+  #timerBox.end #bar div{background:var(--end)}
+  h2{margin:0 0 6px;font-size:18px}
+  .tabsrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+  #tabs{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  #tabs button{padding:3px 10px;min-width:2.4em}
+  #tabs button.done{background:#fff;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+  #tabs button.cur{background:var(--ink);color:#fff;box-shadow:none}
+  #boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(640px,1fr));gap:5px 12px}
+  .board{border:2px solid #0001;border-radius:10px;padding:2px 10px;display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;gap:8px;font-size:clamp(14px,2.2vh,22px)}
+  .board.has{border-color:var(--acc)}
+  .num{background:var(--ink);color:#fff;border-radius:8px;min-width:2em;text-align:center;padding:2px 4px;font-weight:800}
+  .pl{display:flex;align-items:center;gap:8px;font-weight:700;overflow-wrap:anywhere}
+  .pc{width:.9em;height:.9em;border-radius:50%;flex:none;border:2px solid var(--ink)}
+  .pc.w{background:#fff}.pc.b{background:var(--ink)}
+  .vs{opacity:.5;font-weight:600}
+  .res{display:flex;gap:4px}
+  .res button{padding:1px 8px;font-size:14px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px #0002}
+  .res button.on{background:var(--acc);color:#fff;box-shadow:none}
+  .bye{grid-template-columns:auto 1fr;opacity:.8}
+  .empty{opacity:.6;text-align:center;padding:16px}
+  table{border-collapse:collapse;font-size:clamp(12px,1.75vh,18px);width:100%}
+  th,td{padding:2px 6px;border-bottom:1px solid #0001;text-align:center;white-space:nowrap}
+  td.name,th.name{text-align:left;white-space:normal}
+  #standings tbody tr:first-child td{font-weight:800}
+  .x{background:#0001}
+  .scroll{overflow-x:auto}
+  .tables{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:12px}
+  @media (max-width:1100px){.tables{grid-template-columns:1fr}}
+  /* animace figurek */
+  header,main{position:relative;z-index:1}
+  label.check{display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;user-select:none;margin-right:6px}
+  label.check input{width:18px;height:18px;accent-color:var(--acc);cursor:pointer}
+  #animBg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  #animBg{z-index:0}
+  .fig{position:absolute;left:0;top:0;line-height:1;user-select:none;will-change:transform;font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2",serif}
+</style>
+</head>
+<body>
+<div id="animBg"></div>
+<header>
+  <h1>♞ Turnaj každý s každým</h1>
+  <button class="sec" id="toggleSetup">Skrýt zadání</button>
+  <label class="check" title="Animace figurek"><input type="checkbox" id="animToggle" checked aria-label="Animace figurek"> AF</label>
+  <button class="sec" id="report">Stáhnout report</button>
+  <button class="sec" id="fs">Celá obrazovka</button>
+</header>
+<main>
+  <section id="setup" class="card">
+    <label for="names">Jména hráčů (na řádky nebo oddělená čárkou)</label>
+    <textarea id="names" placeholder="sem napiš jména…"></textarea>
+    <div class="row">
+      <label style="margin:0;font-weight:500"><input type="checkbox" id="shuffle" checked> Náhodně zamíchat</label>
+    </div>
+    <div class="row">
+      <button class="acc" id="draw">Nasadit</button>
+    </div>
+    <label for="minutes">Délka partie (minuty)</label>
+    <input type="number" id="minutes" min="1" max="180" value="8">
+    <p class="hint">Nasadit vytvoří rozpis všech kol podle Bergerových tabulek (každý s každým, barvy se střídají). Při lichém počtu má v každém kole jeden hráč volno (= 1 bod).<br>
+      Výsledek zadáš kliknutím u partie, dalším kliknutím ho zrušíš.<br>
+      Pořadí: body, pak Sonneborn-Berger, pak vzájemný zápas.<br>
+      Klávesy: mezerník = start/pauza, R = reset, F = celá obrazovka.</p>
+  </section>
+  <section id="view">
+    <div id="timerBox" class="card">
+      <div id="timer">8:00</div>
+      <div class="side">
+        <div id="bar"><div></div></div>
+        <div class="row" style="margin:0">
+          <button class="acc" id="start">Start</button>
+          <button class="sec" id="reset">Reset</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="tabsrow"><div id="tabs"></div><button class="acc" id="next" hidden>Další kolo ▶</button></div>
+      <div id="boards"><div class="empty">Zadej jména a klikni na <b>Nasadit</b>.</div></div>
+    </div>
+    <div class="tables" id="tables" hidden>
+      <div class="card"><h2>Pořadí</h2><div class="scroll" id="standings"></div></div>
+      <div class="card"><h2>Tabulka</h2><div class="scroll" id="cross"></div></div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const LS = 'nasazeni-rr-v1';
+// st: players [{id,name}], rounds [{pairings:[{whiteId,blackId,result}|{byeId,result:'bye'}]}], cur
+let st = { players: [], rounds: [], cur: 0 };
+let total = 8 * 60, remaining = total, running = false, endAt = 0, tick = null, beeped = false;
+let audio;
+
+// --- uložení ---
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) {}
+if (saved.names) $('names').value = saved.names;
+if (saved.minutes) $('minutes').value = saved.minutes;
+if (typeof saved.shuffle === 'boolean') $('shuffle').checked = saved.shuffle;
+if (saved.st?.players) st = saved.st;
+function save() {
+  try {
+    localStorage.setItem(LS, JSON.stringify({
+      names: $('names').value, minutes: $('minutes').value, shuffle: $('shuffle').checked, st
+    }));
+  } catch (e) {}
+}
+
+// --- rozpis každý s každým: Bergerovy tabulky (FIDE) ---
+// Hráči 1..m (při lichém počtu je m „volno“). V kole r hrají i a j, když i+j ≡ r+1 (mod m-1);
+// bílý je nižší číslo, pokud je i+j liché, jinak vyšší. Zbylý hráč k hraje s m (bílý m, pokud k > m/2).
+// Barvy se tak co nejpravidelněji střídají: při lichém počtu dokonale, při sudém max. 2× stejná barva za sebou.
+function roundRobin(ids) {
+  const n = ids.length, m = n + n % 2, R = m - 1, rounds = [];
+  for (let r = 1; r <= R; r++) {
+    const games = [], used = new Set();
+    for (let i = 1; i < m; i++) for (let j = i + 1; j < m; j++) {
+      if ((i + j - r - 1) % R !== 0) continue;
+      games.push((i + j) % 2 ? [i, j] : [j, i]); used.add(i); used.add(j);
+    }
+    let k = 1; while (used.has(k)) k++;
+    games.unshift(k > m / 2 ? [m, k] : [k, m]);
+    const pairings = [];
+    let bye = null;
+    for (const [w, b] of games) {
+      if (w > n || b > n) { bye = { byeId: ids[Math.min(w, b) - 1], result: 'bye' }; continue; }
+      pairings.push({ whiteId: ids[w - 1], blackId: ids[b - 1], result: null });
+    }
+    if (bye) pairings.push(bye);
+    rounds.push({ pairings });
+  }
+  return rounds;
+}
+
+// --- nasazení ---
+function draw() {
+  let list = $('names').value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+  if (list.length < 2) {
+    $('boards').innerHTML = '<div class="empty" style="color:var(--end);opacity:1"><b>Zadej aspoň dvě jména</b> vlevo a klikni znovu na Nasadit.</div>';
+    $('names').focus();
+    return;
+  }
+  const hasResults = st.rounds.some(r => r.pairings.some(p => p.result && p.result !== 'bye'));
+  if (hasResults && !confirm('Nové nasazení smaže zadané výsledky. Pokračovat?')) return;
+  if ($('shuffle').checked) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+  const players = list.map((name, i) => ({ id: 'p' + (i + 1), name }));
+  st = { players, rounds: roundRobin(players.map(p => p.id)), cur: 0 };
+  save(); renderAll(); reset();
+}
+
+const pname = id => st.players.find(p => p.id === id)?.name ?? '?';
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const RES = [['1-0', '1 – 0'], ['0.5-0.5', '½ – ½'], ['0-1', '0 – 1']];
+const SCORE = { '1-0': [1, 0], '0-1': [0, 1], '0.5-0.5': [0.5, 0.5] };
+const roundDone = r => r.pairings.every(p => p.result);
+
+function renderRound() {
+  if (!st.rounds.length) {
+    $('tabs').innerHTML = '';
+    $('boards').innerHTML = '<div class="empty">Zadej jména a klikni na <b>Nasadit</b>.</div>';
+    $('next').hidden = true; $('tables').hidden = true;
+    return;
+  }
+  $('tables').hidden = false;
+  $('tabs').innerHTML = '<b style="margin-right:6px">Kolo:</b>' + st.rounds.map((r, i) =>
+    `<button class="sec ${i === st.cur ? 'cur' : roundDone(r) ? 'done' : ''}" data-round="${i}">${i + 1}</button>`).join('');
+  let board = 0;
+  $('boards').innerHTML = st.rounds[st.cur].pairings.map((p, pi) => {
+    if (p.byeId) return `<div class="board bye"><span class="num">—</span>
+        <span class="pl">${esc(pname(p.byeId))} <span class="vs">&nbsp;má volno (1 bod)</span></span></div>`;
+    board++;
+    return `<div class="board ${p.result ? 'has' : ''}"><span class="num">${board}</span>
+        <span class="pl"><span class="pc w"></span>${esc(pname(p.whiteId))}</span>
+        <span class="vs">–</span>
+        <span class="pl"><span class="pc b"></span>${esc(pname(p.blackId))}</span>
+        <div class="res">${RES.map(([v, t]) =>
+          `<button class="${p.result === v ? 'on' : ''}" data-p="${pi}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  }).join('');
+  $('next').hidden = st.cur >= st.rounds.length - 1;
+}
+
+// kolo se počítá (včetně bodu za volno), jakmile má aspoň jeden zadaný výsledek
+const roundStarted = r => r.pairings.some(p => p.result && p.result !== 'bye');
+
+function stats(rounds = st.rounds) {
+  const s = {};
+  st.players.forEach(p => s[p.id] = { pts: 0, games: 0, vs: {} });
+  rounds.filter(roundStarted).forEach(r => r.pairings.forEach(p => {
+    if (p.byeId) { s[p.byeId].pts += 1; return; }
+    if (!p.result) return;
+    const [w, b] = SCORE[p.result];
+    s[p.whiteId].pts += w; s[p.blackId].pts += b;
+    s[p.whiteId].games++; s[p.blackId].games++;
+    s[p.whiteId].vs[p.blackId] = w; s[p.blackId].vs[p.whiteId] = b;
+  }));
+  // Sonneborn-Berger: body poražených soupeřů + polovina bodů remizovaných
+  for (const id in s) s[id].sb = Object.entries(s[id].vs).reduce((acc, [o, v]) => acc + v * s[o].pts, 0);
+  return s;
+}
+const fmtPts = x => (Math.floor(x) || (x % 1 ? '' : '0')) + (x % 1 ? '½' : '');
+const fmtSb = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
+
+function ranking(s) {
+  const order = [...st.players].sort((a, b) => {
+    const A = s[a.id], B = s[b.id];
+    return B.pts - A.pts || B.sb - A.sb || (A.vs[b.id] !== undefined ? B.vs[a.id] - A.vs[b.id] : 0)
+      || a.name.localeCompare(b.name, 'cs');
+  });
+  const place = {};
+  order.forEach((p, i) => {
+    const prev = order[i - 1];
+    place[p.id] = prev && s[prev.id].pts === s[p.id].pts && s[prev.id].sb === s[p.id].sb ? place[prev.id] : i + 1;
+  });
+  return { order, place };
+}
+function standingsHtml(s) {
+  const { order, place } = ranking(s);
+  return `<table><thead><tr><th>#</th><th class="name">Hráč</th><th>Body</th><th>Partie</th><th>SB</th></tr></thead><tbody>` +
+    order.map(p => `<tr><td>${place[p.id]}.</td><td class="name">${esc(p.name)}</td><td><b>${fmtPts(s[p.id].pts)}</b></td>
+      <td>${s[p.id].games}</td><td>${fmtSb(s[p.id].sb)}</td></tr>`).join('') + '</tbody></table>';
+}
+function crossHtml(s) {
+  const pl = st.players; // křížová tabulka v nasazovacím pořadí
+  return `<table><thead><tr><th>#</th><th class="name">Hráč</th>${pl.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>Body</th></tr></thead><tbody>` +
+    pl.map((p, i) => `<tr><td>${i + 1}</td><td class="name">${esc(p.name)}</td>${pl.map(o =>
+      o.id === p.id ? '<td class="x"></td>' : `<td>${s[p.id].vs[o.id] === undefined ? '' : fmtPts(s[p.id].vs[o.id])}</td>`
+    ).join('')}<td><b>${fmtPts(s[p.id].pts)}</b></td></tr>`).join('') + '</tbody></table>';
+}
+function renderTables() {
+  if (!st.players.length) return;
+  const s = stats();
+  $('standings').innerHTML = standingsHtml(s);
+  $('cross').innerHTML = crossHtml(s);
+}
+
+// --- report ke stažení (Markdown) ---
+const RES_TXT = { '1-0': '1 – 0', '0-1': '0 – 1', '0.5-0.5': '½ – ½' };
+const md = x => String(x).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/([*_`#[\]<>])/g, '\\$1');
+const mdRow = cells => '| ' + cells.join(' | ') + ' |';
+const mdTable = (head, align, rows) => [mdRow(head), mdRow(align), ...rows.map(mdRow)].join('\n');
+function standingsMd(s) {
+  const { order, place } = ranking(s);
+  return mdTable(['#', 'Hráč', 'Body', 'Partie', 'SB'], ['--:', ':--', ':-:', ':-:', ':-:'],
+    order.map(p => [place[p.id] + '.', md(p.name), '**' + fmtPts(s[p.id].pts) + '**', s[p.id].games, fmtSb(s[p.id].sb)]));
+}
+function crossMd(s) {
+  const pl = st.players;
+  return mdTable(['#', 'Hráč', ...pl.map((_, i) => i + 1), 'Body'], ['--:', ':--', ...pl.map(() => ':-:'), ':-:'],
+    pl.map((p, i) => [i + 1, md(p.name), ...pl.map(o => o.id === p.id ? '×' : (s[p.id].vs[o.id] === undefined ? ' ' : fmtPts(s[p.id].vs[o.id]))),
+      '**' + fmtPts(s[p.id].pts) + '**']));
+}
+function report() {
+  if (!st.players.length) { alert('Nejdřív nasaď hráče.'); return; }
+  const now = new Date();
+  const date = now.toLocaleDateString('cs-CZ'), time = now.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+  const played = st.rounds.filter(roundStarted).length;
+  const seed = Object.fromEntries(st.players.map((p, i) => [p.id, i + 1]));
+  const who = id => `${md(pname(id))} (${seed[id]})`;
+  const s = stats();
+  const final = played === st.rounds.length && st.rounds.every(roundDone);
+  const out = [
+    '# Turnaj každý s každým', '',
+    `${date}, ${time} · ${st.players.length} hráčů · odehráno ${played} z ${st.rounds.length} kol  `,
+    'Rozpis podle Bergerových tabulek · pořadí: body, Sonneborn-Berger, vzájemný zápas', '',
+    `## ${final ? 'Konečné pořadí' : 'Průběžné pořadí'}`, '', standingsMd(s), '',
+    '## Tabulka', '', crossMd(s), '',
+    '## Startovní listina', '',
+    mdTable(['č.', 'Hráč'], ['--:', ':--'], st.players.map((p, i) => [i + 1, md(p.name)])), '',
+    '## Nasazení a výsledky po kolech', ''
+  ];
+  st.rounds.forEach((r, ri) => {
+    let board = 0;
+    const games = r.pairings.filter(p => !p.byeId);
+    const bye = r.pairings.find(p => p.byeId);
+    out.push(`### ${ri + 1}. kolo`, '',
+      mdTable(['Šach.', 'Bílý', 'Výsledek', 'Černý'], ['--:', ':--', ':-:', ':--'],
+        games.map(p => [++board, who(p.whiteId), p.result ? '**' + RES_TXT[p.result] + '**' : '*nehráno*', who(p.blackId)])), '');
+    if (bye) out.push(`Volno: ${who(bye.byeId)}${roundStarted(r) ? ' – 1 bod' : ''}`, '');
+    if (roundStarted(r)) out.push(`#### Pořadí po ${ri + 1}. kole${roundDone(r) ? '' : ' (kolo není dohrané)'}`, '',
+      standingsMd(stats(st.rounds.slice(0, ri + 1))), '');
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([out.join('\n')], { type: 'text/markdown;charset=utf-8' }));
+  const pad = n => String(n).padStart(2, '0');
+  a.download = `turnaj-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.md`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function renderAll() { renderRound(); renderTables(); }
+
+$('tabs').onclick = e => {
+  const b = e.target.closest('[data-round]'); if (!b) return;
+  st.cur = +b.dataset.round; save(); renderRound();
+};
+$('boards').onclick = e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  const p = st.rounds[st.cur].pairings[+b.dataset.p];
+  p.result = p.result === b.dataset.v ? null : b.dataset.v;
+  save(); renderAll();
+};
+$('next').onclick = () => {
+  if (!roundDone(st.rounds[st.cur]) && !confirm('V tomto kole chybí výsledky. Přesto přejít na další kolo?')) return;
+  st.cur = Math.min(st.cur + 1, st.rounds.length - 1); save(); renderRound(); reset();
+};
+
+// --- odpočet ---
+function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function show() {
+  $('timer').textContent = fmt(remaining);
+  $('bar').firstElementChild.style.width = (100 * remaining / total) + '%';
+  const box = $('timerBox');
+  box.classList.toggle('end', remaining <= 0);
+  box.classList.toggle('warn', remaining > 0 && remaining <= 60);
+  $('start').textContent = running ? 'Pauza' : (remaining < total && remaining > 0 ? 'Pokračovat' : 'Start');
+  $('start').disabled = remaining <= 0;
+}
+function beep(times) {
+  if (!audio) return;
+  for (let k = 0; k < times; k++) {
+    const t = audio.currentTime + k * 0.5;
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    o.start(t); o.stop(t + 0.4);
+  }
+}
+function loop() {
+  remaining = (endAt - Date.now()) / 1000;
+  if (remaining <= 60 && remaining > 59 && !beeped) { beep(1); beeped = true; }
+  if (remaining <= 0) { remaining = 0; running = false; clearInterval(tick); beep(3); figRain(); }
+  show();
+}
+function startPause() {
+  audio ??= new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume?.();
+  if (running) { clearInterval(tick); loop(); running = false; show(); return; }
+  if (remaining <= 0) return;
+  running = true; endAt = Date.now() + remaining * 1000;
+  tick = setInterval(loop, 200); show();
+}
+function reset() {
+  running = false; clearInterval(tick); beeped = false;
+  total = Math.max(1, +$('minutes').value || 8) * 60; remaining = total; show();
+}
+
+// --- UI ---
+$('draw').onclick = draw;
+$('report').onclick = report;
+$('start').onclick = startPause;
+$('reset').onclick = reset;
+$('minutes').onchange = () => { save(); if (!running) reset(); };
+$('names').oninput = save;
+$('shuffle').onchange = save;
+$('toggleSetup').onclick = () => {
+  document.body.classList.toggle('show');
+  $('toggleSetup').textContent = document.body.classList.contains('show') ? 'Zobrazit zadání' : 'Skrýt zadání';
+};
+$('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener('keydown', e => {
+  if (e.target.matches('textarea,input')) return;
+  if (e.code === 'Space') { e.preventDefault(); startPause(); }
+  else if (e.key === 'r' || e.key === 'R') reset();
+  else if (e.key === 'f' || e.key === 'F') $('fs').click();
+});
+reset(); renderAll();
+
+// --- náhodná animace figurek ---
+const GLYPHS = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+const COLORS = ['#10264b', '#27866c', '#c48a00', '#ef715e'];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+let animOn = (() => { try { return localStorage.getItem('nasazeni-anim') !== 'off'; } catch (e) { return true; } })() && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let walkTimer = null;
+
+function makeFig(layer, glyph, size, color, opacity) {
+  const el = document.createElement('span');
+  el.className = 'fig';
+  el.textContent = glyph;
+  el.style.fontSize = size + 'px';
+  el.style.color = color;
+  el.style.opacity = opacity;
+  $(layer).appendChild(el);
+  return el;
+}
+
+// pozadí: figurky pomalu stoupají, kývají se a otáčejí
+function floater(first) {
+  if (!animOn) return;
+  const W = innerWidth, H = innerHeight, size = rnd(28, 90);
+  const el = makeFig('animBg', pick(Object.values(GLYPHS)), size, pick(COLORS), rnd(.1, .22).toFixed(2));
+  const x = rnd(0, W - size), sway = rnd(-120, 120), rot = rnd(-200, 200), dur = rnd(16000, 34000);
+  const a = el.animate([
+    { transform: `translate(${x}px, ${H + 20}px) rotate(0deg)` },
+    { transform: `translate(${x + sway}px, ${H / 2}px) rotate(${rot / 2}deg)` },
+    { transform: `translate(${x - sway / 2}px, ${-size - 20}px) rotate(${rot}deg)` }
+  ], { duration: dur, easing: 'linear' });
+  if (first) a.currentTime = rnd(0, dur);   // na začátku rozházet po celé výšce
+  a.onfinish = () => { el.remove(); floater(false); };
+}
+
+// občas jedna figurka (za kartičkami) přejde přes obrazovku tak, jak se pohybuje na šachovnici
+function walker() {
+  if (!animOn) return;
+  const W = innerWidth, H = innerHeight, size = rnd(60, 110);
+  const kind = pick(['n', 'n', 'r', 'b', 'p', 'q', 'k']);
+  const el = makeFig('animBg', GLYPHS[kind], size, pick(COLORS), .5);
+  const ltr = Math.random() < .5, sx = ltr ? -size - 20 : W + 20, ex = ltr ? W + 20 : -size - 20;
+  const y0 = rnd(H * .1, H * .8), flip = ltr ? 1 : -1;
+  const tf = (x, y, extra = '') => `translate(${x}px, ${y}px) scaleX(${flip}) ${extra}`;
+  let frames, dur;
+  if (kind === 'n') {
+    // jezdec: skoky do L, při skoku se zvedne
+    const steps = 7, step = (ex - sx) / steps;
+    frames = [];
+    let y = y0;
+    for (let i = 0; i <= steps; i++) {
+      const x = sx + step * i;
+      if (i) frames.push({ transform: tf(x - step / 2, y - size * .9, 'scale(1.2) rotate(-12deg)'), offset: (i - .5) / steps });
+      y = Math.min(H - size, Math.max(0, y + (i % 2 ? 1 : -1) * size * .6));
+      frames.push({ transform: tf(x, y), offset: i / steps });
+    }
+    dur = 5200;
+  } else if (kind === 'b') {
+    // střelec: šikmo, odrazí se od okraje
+    const ym = y0 < H / 2 ? H - size : 0;
+    frames = [{ transform: tf(sx, y0) }, { transform: tf((sx + ex) / 2, ym) }, { transform: tf(ex, y0) }];
+    dur = 4500;
+  } else if (kind === 'p') {
+    // pěšec: krok, pauza, krok…
+    const steps = 9; frames = [];
+    for (let i = 0; i <= steps; i++) {
+      const x = sx + (ex - sx) * i / steps;
+      frames.push({ transform: tf(x, y0), offset: i / steps });
+      if (i < steps) frames.push({ transform: tf(x, y0 - 8), offset: (i + .35) / steps });
+    }
+    dur = 7000;
+  } else {
+    // věž / dáma / král: plynulý průjezd (dáma s vlnkou)
+    const wob = kind === 'q' ? 60 : 0;
+    frames = [{ transform: tf(sx, y0) }, { transform: tf((sx * 3 + ex) / 4, y0 - wob) }, { transform: tf((sx + ex * 3) / 4, y0 + wob) }, { transform: tf(ex, y0) }];
+    dur = kind === 'k' ? 6500 : 3800;
+  }
+  el.animate(frames, { duration: dur, easing: kind === 'r' ? 'ease-in-out' : 'linear' }).onfinish = () => el.remove();
+}
+function scheduleWalk() {
+  clearTimeout(walkTimer);
+  if (!animOn) return;
+  walkTimer = setTimeout(() => { if (!document.hidden) walker(); scheduleWalk(); }, rnd(15000, 30000));
+}
+
+// konec odpočtu: déšť figurek
+function figRain() {
+  if (!animOn) return;
+  const W = innerWidth, H = innerHeight;
+  for (let i = 0; i < 15; i++) {
+    const size = rnd(30, 80), x = rnd(0, W - size);
+    const el = makeFig('animBg', pick(Object.values(GLYPHS)), size, pick(COLORS), .5);
+    el.animate([
+      { transform: `translate(${x}px, ${-size - 20}px) rotate(0deg)` },
+      { transform: `translate(${x + rnd(-80, 80)}px, ${H + 20}px) rotate(${rnd(-540, 540)}deg)` }
+    ], { duration: rnd(1800, 3500), delay: rnd(0, 1500), easing: 'cubic-bezier(.4,0,1,1)', fill: 'backwards' })
+      .onfinish = () => el.remove();
+  }
+}
+
+function setAnim(on) {
+  animOn = on;
+  try { localStorage.setItem('nasazeni-anim', on ? 'on' : 'off'); } catch (e) {}
+  $('animToggle').checked = on;
+  $('animBg').innerHTML = '';
+  if (on) { for (let i = 0; i < 6; i++) floater(true); }
+  scheduleWalk();
+}
+$('animToggle').onchange = () => setAnim($('animToggle').checked);
+setAnim(animOn);
+</script>
+</body>
+</html>
