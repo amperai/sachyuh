@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@600&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  .poster { position: relative; width: 1024px; height: 1448px; background: #fff; overflow: hidden;
+    font-family: "Barlow Condensed", sans-serif; color: #fff; }
+  svg { position: absolute; inset: 0; }
+  .t { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: center; text-transform: uppercase; }
+  .nadpis { top: 250px; height: 80px; font-size: 90px; font-weight: 800; letter-spacing: 14px; padding-left: 14px; }
+  .titul { top: 404px; flex-direction: column; font-weight: 800; font-size: 72px; line-height: 0.98; letter-spacing: 3px; }
+  .linka { position: absolute; left: 432px; width: 160px; top: 636px; height: 3px; background: #fff; }
+  .tag { padding: 5px 22px 0; height: 60px; border: 3px solid #fff; border-radius: 0;
+    font-size: 32px; font-weight: 700; letter-spacing: 2.5px; box-sizing: border-box; }
+  .qr { position: absolute; left: 458px; top: 106px; width: 108px; height: 108px; background: #fff;
+    box-sizing: border-box; padding: 7px; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .logo { position: absolute; left: 352px; width: 320px; top: 1186px; }
+  .web { top: 1200px; height: 70px; font-family: "Inter", sans-serif; font-size: 52px; font-weight: 600; text-transform: none; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <svg viewBox="0 0 1024 1448" width="1024" height="1448" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#000" stroke="#000" stroke-width="6" stroke-linejoin="round" transform="translate(0,10)">
+      <path d="M250 90 H380 V164 H450 V90 H574 V164 H644 V90 H774 L748 290 V300 C748 328 726 346 700 350 H324 C298 346 276 328 276 300 V290 Z"/>
+      <path d="M337 360 H687 C676 620 692 960 752 1110 H272 C332 960 348 620 337 360 Z"/>
+      <rect x="227" y="1120" width="570" height="44" rx="22"/>
+      <path d="M212 1174 H812 C832 1200 850 1240 852 1275 H172 C174 1240 192 1200 212 1174 Z"/>
+      <rect x="152" y="1285" width="720" height="56" rx="12"/>
+    </g>
+  </svg>
+
+  <div class="t nadpis">Nábor</div>
+  <div class="t titul"><span>Šachový</span><span>trénink</span><span>mládeže</span></div>
+
+  <div class="t" style="top: 700px"><div class="tag">od 5. 2. 2027</div></div>
+  <div class="t" style="top: 790px"><div class="tag">pátek 16:00–17:00</div></div>
+  <div class="t" style="top: 880px"><div class="tag">Salónek Na Koruně</div></div>
+  <div class="t" style="top: 970px"><div class="tag">První lekce zdarma</div></div>
+
+  <div class="qr"><img src="qr-sachyuh.svg" alt="QR kód: https://sachyuh.cz"></div>
+
+  <div class="t web">sachyuh.cz</div>
+</div>
+</body>
+</html>

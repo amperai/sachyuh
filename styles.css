@@ -941,3 +941,36 @@ h3 {
     transform: none;
   }
 }
+
+/* Přehled lekcí s pozvánkou vlevo */
+.lekce-layout {
+  display: grid;
+  grid-template-columns: clamp(260px, 30vw, 360px) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+
+.lekce-pozvanka {
+  position: sticky;
+  top: 24px;
+  order: -1;
+}
+
+.lekce-pozvanka img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 900px) {
+  .lekce-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lekce-pozvanka {
+    position: static;
+    order: -1;
+    max-width: 420px;
+  }
+}
